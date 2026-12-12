@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manu & Ferre World</title>
+<style>
+:root{--ink:#243047;--pink:#ff8fab;--yellow:#ffd166;--blue:#8ecae6;--cream:#fffaf0;--green:#b7e4c7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:var(--ink)}
+header{padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff}
+.logo{font-weight:900;font-size:1.2rem}.logo span{color:#e76f91}
+nav{display:flex;gap:18px;flex-wrap:wrap}a{color:inherit;text-decoration:none;font-weight:650}
+.hero{padding:64px 6vw 56px;background:linear-gradient(120deg,#ffe6ec,#fff1c9);display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:30px}
+h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1.02;margin:12px 0}.hero p{font-size:1.15rem;max-width:620px;line-height:1.6}
+.tag{display:inline-block;background:#fff;border-radius:99px;padding:8px 14px;font-weight:800}.mascots{display:flex;justify-content:center;gap:16px;align-items:end}.mascot{background:#fff;border-radius:28px;padding:20px;text-align:center;box-shadow:0 12px 30px #28304418;transform:rotate(-3deg)}.mascot+ .mascot{transform:rotate(3deg);background:#f4fbff}.face{font-size:5rem}.mascot strong{display:block;font-size:1.2rem}
+main{max-width:1100px;margin:auto;padding:42px 22px}.section-title{font-size:2rem;margin:0 0 8px}.muted{color:#667085}
+.languages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}.lang{border:0;border-radius:20px;padding:18px;background:white;text-align:left;cursor:pointer;box-shadow:0 5px 16px #28304410;font:inherit;transition:.15s}.lang:hover,.lang.active{outline:3px solid var(--yellow);transform:translateY(-2px)}.flag{font-size:2rem;display:block;margin-bottom:8px}.lang b{font-size:1.05rem}
+.panel{background:white;border-radius:24px;padding:26px;box-shadow:0 8px 25px #28304410;margin-top:22px}.lesson-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.pill{background:#eaf7ef;padding:7px 12px;border-radius:99px;font-weight:800}.question{font-size:1.35rem;font-weight:800;margin:20px 0}.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.answer{border:2px solid #e8eaf0;background:#fff;border-radius:14px;padding:13px;text-align:left;font:inherit;font-weight:700;cursor:pointer}.answer:hover{border-color:var(--blue)}.answer:disabled{cursor:default}.feedback{min-height:28px;font-weight:800;margin-top:15px}.next{background:#243047;color:white;border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}.next:disabled{opacity:.4;cursor:not-allowed}.progress{height:9px;background:#edf0f4;border-radius:99px;overflow:hidden;margin-top:14px}.bar{height:100%;width:0;background:#70c1b3;transition:width .2s}.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:25px}.feature{padding:20px;border-radius:20px;background:#fff}.feature span{font-size:2rem}.footer{text-align:center;padding:30px;background:#243047;color:#fff}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center}.mascots{margin-top:10px}.hero p{margin-inline:auto}nav{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🌍 Manu <span>&</span> Ferre World</div><nav><a href="#talen">Talen</a><a href="#oefenen">Oefenen</a><a href="#over">Over ons</a></nav></header>
+<section class="hero"><div><span class="tag">Welkom in onze talenwereld!</span><h1>Leer talen.<br>Speel spelletjes.<br>Ontdek de wereld!</h1><p>Ga samen met de tweelingbroers Manu en Ferre op avontuur. Kies een taal, leer nieuwe woorden en test jezelf met leuke quizvragen.</p><a class="next" href="#talen">Kies een taal →</a></div><div class="mascots"><div class="mascot"><div class="face">👦🏻</div><strong>Manu</strong><small>Nieuwsgierig</small></div><div class="mascot"><div class="face">👦🏽</div><strong>Ferre</strong><small>Avontuurlijk</small></div></div></section>
+<main>
+<section id="talen"><h2 class="section-title">Welke taal wil je leren?</h2><p class="muted">Kies een taal om te beginnen met oefenen.</p><div class="languages" id="languages">
+<button class="lang active" data-lang="nl"><span class="flag">🇳🇱</span><b>Nederlands</b></button><button class="lang" data-lang="en"><span class="flag">🇬🇧</span><b>Engels</b></button><button class="lang" data-lang="fr"><span class="flag">🇫🇷</span><b>Frans</b></button><button class="lang" data-lang="es"><span class="flag">🇪🇸</span><b>Spaans</b></button><button class="lang" data-lang="de"><span class="flag">🇩🇪</span><b>Duits</b></button><button class="lang" data-lang="it"><span class="flag">🇮🇹</span><b>Italiaans</b></button>
+</div></section>
+<section id="oefenen" class="panel"><div class="lesson-head"><div><h2 class="section-title">🎯 Tijd voor een mini-quiz!</h2><p class="muted" id="level">Nederlands • Beginner</p></div><span class="pill">⭐ <span id="score">0</span> punten</span></div><div class="progress"><div class="bar" id="bar"></div></div><div class="question" id="question">Hoe zeg je “hallo” in het Nederlands?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="next" id="next" disabled>Volgende vraag →</button></section>
+<section id="over" class="features"><div class="feature"><span>📚</span><h3>Korte lessen</h3><p>Leer handige woorden en zinnen stap voor stap.</p></div><div class="feature"><span>🧩</span><h3>Leuke spelletjes</h3><p>Oefen op een speelse manier met quizvragen.</p></div><div class="feature"><span>🏅</span><h3>Verdien punten</h3><p>Geef de juiste antwoorden en verzamel sterren.</p></div></section>
+</main><footer class="footer">Gemaakt voor taalavonturiers • Manu & Ferre World 🌍</footer>
+<script>
+const data={
+nl:{name:'Nederlands',q:[['Hoe zeg je “hallo” in het Nederlands?',['Hallo','Adiós','Bonjour'],'Hallo'],['Hoe zeg je “dank je” in het Nederlands?',['Danke','Dank je','Gracias'],'Dank je'],['Wat betekent “tot ziens”?',['Goodbye','Good morning','Please'],'Goodbye']]},
+en:{name:'Engels',q:[['Hoe zeg je “hallo” in het Engels?',['Hello','Hola','Ciao'],'Hello'],['Hoe zeg je “dank je” in het Engels?',['Merci','Thank you','Danke'],'Thank you'],['Wat betekent “goodbye”?',['Hallo','Tot ziens','Alsjeblieft'],'Tot ziens']]},
+fr:{name:'Frans',q:[['Hoe zeg je “hallo” in het Frans?',['Hola','Bonjour','Ciao'],'Bonjour'],['Hoe zeg je “dank je” in het Frans?',['Merci','Danke','Gracias'],'Merci'],['Wat betekent “au revoir”?',['Tot ziens','Goedemorgen','Dank je'],'Tot ziens']]},
+es:{name:'Spaans',q:[['Hoe zeg je “hallo” in het Spaans?',['Hola','Hello','Bonjour'],'Hola'],['Hoe zeg je “dank je” in het Spaans?',['Merci','Gracias','Danke'],'Gracias'],['Wat betekent “adiós”?',['Dank je','Hallo','Tot ziens'],'Tot ziens']]},
+de:{name:'Duits',q:[['Hoe zeg je “hallo” in het Duits?',['Hallo','Hola','Ciao'],'Hallo'],['Hoe zeg je “dank je” in het Duits?',['Danke','Merci','Gracias'],'Danke'],['Wat betekent “auf Wiedersehen”?',['Goedemorgen','Tot ziens','Alsjeblieft'],'Tot ziens']]},
+it:{name:'Italiaans',q:[['Hoe zeg je “hallo” in het Italiaans?',['Ciao','Hello','Hola'],'Ciao'],['Hoe zeg je “dank je” in het Italiaans?',['Danke','Grazie','Merci'],'Grazie'],['Wat betekent “arrivederci”?',['Hallo','Dank je','Tot ziens'],'Tot ziens']]}
+};
+let lang='nl',index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){const item=data[lang].q[index];$('level').textContent=data[lang].name+' • Beginner';$('question').textContent=item[0];$('answers').innerHTML='';item[1].forEach(a=>{const b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>choose(a,b);$('answers').appendChild(b)});$('feedback').textContent='';$('next').disabled=true;$('next').textContent=index===2?'Opnieuw spelen ↻':'Volgende vraag →';$('bar').style.width=(index/3*100)+'%';answered=false}
+function choose(a,btn){if(answered)return;answered=true;const correct=data[lang].q[index][2];[...$('answers').children].forEach(b=>{b.disabled=true;if(b.textContent===correct)b.style.borderColor='#70c1b3'});if(a===correct){score+=10;$('feedback').textContent='Goed gedaan! +10 punten ⭐'}else{$('feedback').textContent='Bijna! Het juiste antwoord is: '+correct} $('score').textContent=score;$('next').disabled=false;$('bar').style.width=((index+1)/3*100)+'%'}
+document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{document.querySelectorAll('.lang').forEach(x=>x.classList.remove('active'));b.classList.add('active');lang=b.dataset.lang;index=0;render()});
+$('next').onclick=()=>{if(index===2){index=0}else index++;render()};render();
+</script></body></html>
