@@ -198,16 +198,16 @@ async function startSpotifyMusic(activationPromise){
 let beepContext=null,beepTimer=null,beepStep=0;
 function playSoftBeep(){
  if(!beepContext)return;
- const notes=[880,660,988,740];
+ const notes=[523,659,784,659,587,698,880,698,523,587,659,784,659,587,523,523];
  const now=beepContext.currentTime;
  const osc=beepContext.createOscillator(),gain=beepContext.createGain();
- osc.type='square';osc.frequency.value=notes[beepStep%notes.length];
+ osc.type='triangle';osc.frequency.value=notes[beepStep%notes.length];
  gain.gain.setValueAtTime(0.0001,now);
- gain.gain.exponentialRampToValueAtTime(0.10,now+0.012);
- gain.gain.setValueAtTime(0.10,now+0.11);
- gain.gain.exponentialRampToValueAtTime(0.0001,now+0.14);
+ gain.gain.exponentialRampToValueAtTime(0.065,now+0.035);
+ gain.gain.setValueAtTime(0.065,now+0.19);
+ gain.gain.exponentialRampToValueAtTime(0.0001,now+0.25);
  osc.connect(gain);gain.connect(beepContext.destination);
- osc.start(now);osc.stop(now+0.15);beepStep++;
+ osc.start(now);osc.stop(now+0.26);beepStep++;
 }
 async function startClassicalMusic(){
  const el=document.getElementById('musicStatus');
@@ -216,7 +216,7 @@ async function startClassicalMusic(){
   if(!AudioContextClass)throw new Error('Audio wordt niet ondersteund');
   if(!beepContext)beepContext=new AudioContextClass();
   await beepContext.resume();
-  if(!beepTimer){playSoftBeep();beepTimer=setInterval(playSoftBeep,360)}
+  if(!beepTimer){playSoftBeep();beepTimer=setInterval(playSoftBeep,290)}
   if(el)el.textContent='Zachte elektronische piepjes spelen.';
  }catch(e){
   if(el)el.textContent='De piepgeluidjes konden niet starten. Probeer opnieuw te klikken.';
