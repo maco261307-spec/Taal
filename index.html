@@ -195,27 +195,36 @@ async function startSpotifyMusic(activationPromise){
   }
  }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message}
 }
-let classicalAudio=null;
-const classicalAudioUrl='https://upload.wikimedia.org/wikipedia/commons/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg';
+let beepContext=null,beepTimer=null,beepStep=0;
+function playSoftBeep(){
+ if(!beepContext)return;
+ const notes=[660,880,740,988];
+ const now=beepContext.currentTime;
+ const osc=beepContext.createOscillator(),gain=beepContext.createGain();
+ osc.type='sine';osc.frequency.value=notes[beepStep%notes.length];
+ gain.gain.setValueAtTime(0.0001,now);
+ gain.gain.exponentialRampToValueAtTime(0.035,now+0.025);
+ gain.gain.exponentialRampToValueAtTime(0.0001,now+0.16);
+ osc.connect(gain);gain.connect(beepContext.destination);
+ osc.start(now);osc.stop(now+0.18);beepStep++;
+}
 async function startClassicalMusic(){
  const el=document.getElementById('musicStatus');
  try{
-  if(!classicalAudio){
-   classicalAudio=new Audio(classicalAudioUrl);
-   classicalAudio.loop=true;
-   classicalAudio.preload='auto';
-   classicalAudio.volume=0.42;
-   classicalAudio.addEventListener('error',()=>{if(el)el.textContent='De piano-opname kon niet geladen worden.'});
-  }
-  await classicalAudio.play();
-  if(el)el.textContent='Bach speelt op piano.';
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error('Audio wordt niet ondersteund');
+  if(!beepContext)beepContext=new AudioContextClass();
+  await beepContext.resume();
+  if(!beepTimer){playSoftBeep();beepTimer=setInterval(playSoftBeep,620)}
+  if(el)el.textContent='Zachte elektronische piepjes spelen.';
  }catch(e){
-  if(el)el.textContent='De piano-opname kon niet starten. Probeer opnieuw te klikken.';
+  if(el)el.textContent='De piepgeluidjes konden niet starten. Probeer opnieuw te klikken.';
   console.error(e);
  }
 }
 function pauseClassicalMusic(){
- if(classicalAudio)classicalAudio.pause();
+ if(beepTimer){clearInterval(beepTimer);beepTimer=null}
+ if(beepContext)beepContext.suspend();
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
