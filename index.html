@@ -58,6 +58,27 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #2384
 @keyframes manuFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes manuAura{0%,100%{transform:scale(.94);opacity:.65}50%{transform:scale(1.06);opacity:1}}
 @media(prefers-reduced-motion:reduce){.mascot,.hero-art:before{animation:none}}
+</style><style id="cool-layout-refresh">
+body{background:radial-gradient(ellipse at 12% 2%,#dceeff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#e5f6ef 0,transparent 28%),#f4f8fc}
+header{height:78px;background:rgba(255,255,255,.88);border-bottom:1px solid #dce8f2;box-shadow:0 8px 30px #173a5a0b}
+.brand{font-size:23px;letter-spacing:-1.3px}.brand span{color:#1976c9}
+main{padding-top:34px}
+.hero{max-width:none;min-height:390px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:25px;padding:38px 42px;margin:20px 0 42px;border:1px solid #cfe4f7;border-radius:28px;background:linear-gradient(115deg,#fff 0%,#f0f8ff 52%,#e2f2ff 100%);box-shadow:0 20px 55px #1e5c9015;overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;right:-80px;top:-150px;width:340px;height:340px;border-radius:50%;border:1px solid #a9d8fa66;box-shadow:0 0 0 32px #c5e5fb22,0 0 0 70px #c5e5fb18;pointer-events:none}
+.hero-copy{position:relative;z-index:1}.hero h1{font-size:clamp(42px,6vw,68px);line-height:1.02;letter-spacing:-3.8px;margin:15px 0;color:#102b49}.hero p{font-size:17px;max-width:510px;line-height:1.8;margin:16px 0 25px}
+.hero .btn{display:inline-flex;align-items:center;padding:15px 22px;border-radius:12px;background:linear-gradient(135deg,#176bba,#1554a0);box-shadow:0 9px 22px #176bba33}
+.hero-art{z-index:1;min-height:290px;margin:0 auto;width:100%;max-width:330px}.mascot{width:min(300px,85vw)}.mascot-caption{border-color:#c5e1f7;box-shadow:0 10px 28px #276ca51c}
+.eyebrow{letter-spacing:2.5px;color:#176bb2}
+.topline{margin:34px 0 17px}.topline h2{color:#132d49;font-size:31px}
+.grid{gap:16px}.card{border-radius:18px;padding:22px;min-height:128px;box-shadow:0 9px 28px #183a550c;transition:transform .22s,box-shadow .22s,border-color .22s}.card:hover{transform:translateY(-5px);box-shadow:0 18px 34px #1d5b8c19;border-color:#83bce8}
+.card .code{display:inline-block;background:#e8f4ff;color:#1769ad;padding:5px 9px;border-radius:7px}.card b{font-size:19px;color:#173653}
+.guides{margin:48px 0 18px;padding:32px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f8ff);border-color:#d6e6f3;box-shadow:0 12px 35px #20354a0c}
+.guides h2{color:#163452}.guide-card{background:#fff;border-color:#dce9f3;border-radius:16px;box-shadow:0 5px 18px #23425d08}
+.guide-avatar{background:#e5f3ff;border-color:#c9e2f7;color:#176bb2}
+.lesson-grid{gap:14px}.lesson-card{border-radius:15px;padding:18px;box-shadow:0 7px 22px #1b38500b}.lesson-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #1b385015}
+.panel{border-radius:22px;box-shadow:0 15px 40px #173a5a12}.btn{border-radius:11px}
+footer{margin-top:42px}
+@media(max-width:720px){.hero{grid-template-columns:1fr;text-align:center;padding:28px 20px;gap:0}.hero-copy{order:1}.hero-art{order:2;min-height:260px;margin-top:8px}.hero p{margin-left:auto;margin-right:auto}.hero h1{letter-spacing:-2.5px}.hero:after{right:-170px;top:10px}}
 </style></head>
 <body><header><a class="brand" href="?">TAAL<span>MANU</span><small>LANGUAGE LEARNING PLATFORM</small></a><div class="header-tools"><div class="crumb" id="crumb">LEARN WITHOUT LIMITS</div><a class="settings-link" href="?instellingen=1">⚙ Instellingen</a></div></header><main class="wrap" id="app"></main><div id="musicPlayer" hidden></div><footer class="wrap">© 2026 TaalManu · Learn with purpose. Go further.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
