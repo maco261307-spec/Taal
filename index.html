@@ -344,10 +344,9 @@ function speakLine(text,locale){
   const utterance=new SpeechSynthesisUtterance(value);
   tmActiveUtterance=utterance;
   utterance.lang=wanted;utterance.rate=0.88;utterance.pitch=1;utterance.volume=1;
-  const voices=synth.getVoices?synth.getVoices():[];
-  const base=wanted.split('-')[0].toLowerCase();
-  const voice=voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base));
-  if(voice)utterance.voice=voice;
+  // Laat de browser zelf een beschikbare stem kiezen. Een expliciet gekozen stem
+  // kan op sommige apparaten synthesis-failed veroorzaken.
+  utterance.lang=wanted;
   utterance.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
   utterance.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.';tmActiveUtterance=null};
   utterance.onerror=ev=>{if(feedback)feedback.textContent='Voorlezen is door de browser gestopt ('+(ev.error||'audiofout')+'). Controleer het mediavolume en de browserinstellingen.';tmActiveUtterance=null};
