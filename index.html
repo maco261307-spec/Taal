@@ -81,12 +81,12 @@ function setupMusic(){
  b.onclick=()=>{
   if(musicOn){stopMusic();b.textContent='♫ Start muziek';return}
   const frame=document.createElement('iframe');
-  frame.title='TaalManu achtergrondmuziek';
-  frame.width='1';frame.height='1';
-  frame.style.cssText='position:fixed;left:-10px;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none';
+  frame.title='TaalManu muziekspeler';
+  frame.width='240';frame.height='200';
+  frame.style.cssText='position:fixed;right:16px;bottom:76px;width:240px;height:200px;z-index:20;border:1px solid #293646;border-radius:12px;background:#000';
   frame.allow='autoplay; encrypted-media; picture-in-picture';
   frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/5dWeeUIZFgA?autoplay=1&controls=0&loop=1&playlist=EkGiGf8utCM,5dWeeUIZFgA&playsinline=1';
+  frame.src='https://www.youtube-nocookie.com/embed/5dWeeUIZFgA?autoplay=1&controls=1&loop=1&playlist=EkGiGf8utCM,5dWeeUIZFgA&playsinline=1';
   document.body.appendChild(frame);musicFrame=frame;musicOn=true;
   b.textContent='Ⅱ Muziek uitzetten';
  };
