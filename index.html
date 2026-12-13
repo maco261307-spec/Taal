@@ -146,45 +146,41 @@ async function startSpotifyMusic(activationPromise){
   }
  }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message}
 }
+let classicalContext=null,classicalTimer=null,classicalStep=0,classicalPlaying=false;
+const classicalMelody=[60,64,67,72,71,67,64,62,65,69,74,72,69,65,64,67,71,76,74,71,67,65,69,72,76,74,72,69,67,64,60,64];
+function classicalNote(midi,start,duration,volume){
+ if(!classicalContext)return;
+ const osc=classicalContext.createOscillator(),gain=classicalContext.createGain();
+ osc.type='sine';osc.frequency.value=440*Math.pow(2,(midi-69)/12);
+ gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.035);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain);gain.connect(classicalContext.destination);osc.start(start);osc.stop(start+duration+.03);
+}
+function playClassicalBar(){
+ if(!classicalPlaying||!classicalContext)return;
+ const now=classicalContext.currentTime,notes=classicalMelody,idx=classicalStep%notes.length;
+ classicalNote(notes[idx],now,.48,.075);
+ const chords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
+ const chord=chords[Math.floor(classicalStep/4)%chords.length];
+ if(classicalStep%4===0)chord.forEach((n,j)=>classicalNote(n,now+j*.025,1.65,.022));
+ classicalStep++;
+ classicalTimer=setTimeout(playClassicalBar,520);
+}
+function startClassicalMusic(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+ if(!classicalContext)classicalContext=new AudioCtx();
+ classicalContext.resume().then(()=>{if(classicalPlaying)return;classicalPlaying=true;playClassicalBar();const el=document.getElementById('musicStatus');if(el)el.textContent='Klassieke pianomuziek speelt.'}).catch(()=>{});
+}
+function pauseClassicalMusic(){
+ classicalPlaying=false;if(classicalTimer)clearTimeout(classicalTimer);classicalTimer=null;
+}
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
- host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Achtergrondmuziek probeert automatisch te starten…</p>';
- let busy=false,pendingActivation=null;
- const attempt=async(activationPromise=null)=>{
-  if(activationPromise)pendingActivation=activationPromise;
-  if(busy||musicPlaying)return;
-  if(!sessionStorage.getItem('spotify_access_token')){const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.';return}
-  busy=true;
-  try{
-   await prepareSpotifyPlayer();
-   const activation=pendingActivation;pendingActivation=null;
-   if(activation)await activation;
-   await startSpotifyMusic(null);
-  }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Muziek kon niet starten: '+e.message}
-  finally{busy=false;if(pendingActivation&&!musicPlaying){const next=pendingActivation;pendingActivation=null;attempt(next)}}
- };
- if(sessionStorage.getItem('spotify_access_token'))attempt();
- else {const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.'}
- const activateFromGesture=()=>{
-  if(musicPlaying)return;
-  let activation=null;
-  if(spotifyPlayer&&typeof spotifyPlayer.activateElement==='function'){
-   try{activation=spotifyPlayer.activateElement()}catch(e){}
-  }
-  attempt(activation);
- };
- document.addEventListener('keydown',activateFromGesture,{passive:true});
- document.addEventListener('pointerdown',activateFromGesture,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!musicPlaying)attempt()});
- window.addEventListener('pageshow',()=>{if(!musicPlaying)attempt()});
- window.addEventListener('focus',()=>{if(!musicPlaying)attempt()});
+ host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Klassiek pianomuziekje klaar.</p>';
+ const activate=()=>{startClassicalMusic();document.removeEventListener('pointerdown',activate);document.removeEventListener('keydown',activate)};
+ document.addEventListener('pointerdown',activate,{passive:true});
+ document.addEventListener('keydown',activate,{passive:true});
 }
-async function pauseSpotifyForLesson(){
- sessionStorage.setItem('taalmanu_music_active','0');
- const token=await spotifyToken();
- if(!token)return;
- try{await fetch('https://api.spotify.com/v1/me/player/pause',{method:'PUT',headers:{Authorization:'Bearer '+token}})}catch(e){console.warn('Spotify pauzeren lukte niet',e)}
-}
+async function pauseSpotifyForLesson(){pauseClassicalMusic()}
 async function pauseMusicForLesson(event,link){event.preventDefault();await pauseSpotifyForLesson();navigateTo(link.href)}
 function stopMusic(){
  const host=document.getElementById('musicPlayer');
@@ -228,7 +224,7 @@ document.getElementById('next').textContent=stage===5?'Les afronden ✓':'Volgen
 function checkTypedAnswer(inputId,answer,buttonId){const el=document.getElementById(inputId),val=el.value.trim().toLocaleLowerCase();if(val===answer.toLocaleLowerCase()){correct++;document.getElementById('feedback').textContent='Goed gedaan — juist!'}else document.getElementById('feedback').textContent='Nog niet helemaal. Het juiste antwoord is: '+answer;document.getElementById(buttonId).disabled=true}
 
 function bindChoice(correctAnswer){document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');chosen=b.dataset.answer;document.getElementById('feedback').textContent=chosen===correctAnswer?'Correct. Goed opgelet.':'Bekijk je keuze nog eens; je kunt daarna verder.';if(chosen===correctAnswer)correct++})}
-function nextStage(){const lessonActivation=spotifyPlayer?spotifyPlayer.activateElement():null;if(stage===0&&!started){started=true;runTimer()}if(stage===1||stage===2||stage===5){if(!chosen){document.getElementById('feedback').textContent='Kies eerst een antwoord.';return}chosen=null}if(stage<5){stage++;renderStage()}else{clearInterval(interval);document.getElementById('activity').innerHTML='<div class="eyebrow">COMPLETED / LES AFGEROND</div><h2>Goed gewerkt.</h2><p class="muted">Je hebt alle zes onderdelen van les '+lessonNo+' doorlopen. De sessie is opgebouwd voor ongeveer tien minuten oefenen.</p><p><strong>'+correct+' correcte antwoorden geregistreerd tijdens deze sessie.</strong></p><p id="musicStatus" class="muted">Het andere liedje start automatisch…</p><a class="btn ghost" href="?taal='+lang[0]+'&les='+Math.min(1000,lessonNo+1)+'">Volgende les →</a>';if(sessionStorage.getItem('spotify_access_token'))startSpotifyMusic(lessonActivation).catch(()=>{});document.getElementById('next').classList.add('hidden');document.getElementById('bar').style.width='100%';document.getElementById('steps').innerHTML=stages.map((x,i)=>'<span class="step done">'+(i+1)+'. '+x[0]+'</span>').join('')}} 
+function nextStage(){const lessonActivation=spotifyPlayer?spotifyPlayer.activateElement():null;if(stage===0&&!started){started=true;runTimer()}if(stage===1||stage===2||stage===5){if(!chosen){document.getElementById('feedback').textContent='Kies eerst een antwoord.';return}chosen=null}if(stage<5){stage++;renderStage()}else{clearInterval(interval);document.getElementById('activity').innerHTML='<div class="eyebrow">COMPLETED / LES AFGEROND</div><h2>Goed gewerkt.</h2><p class="muted">Je hebt alle zes onderdelen van les '+lessonNo+' doorlopen. De sessie is opgebouwd voor ongeveer tien minuten oefenen.</p><p><strong>'+correct+' correcte antwoorden geregistreerd tijdens deze sessie.</strong></p><p id="musicStatus" class="muted">Het andere liedje start automatisch…</p><a class="btn ghost" href="?taal='+lang[0]+'&les='+Math.min(1000,lessonNo+1)+'">Volgende les →</a>';startClassicalMusic();document.getElementById('next').classList.add('hidden');document.getElementById('bar').style.width='100%';document.getElementById('steps').innerHTML=stages.map((x,i)=>'<span class="step done">'+(i+1)+'. '+x[0]+'</span>').join('')}} 
 function runTimer(){interval=setInterval(()=>{if(remaining>0){remaining--;let m=String(Math.floor(remaining/60)).padStart(2,'0'),s=String(remaining%60).padStart(2,'0');let t=document.getElementById('timer');if(t)t.textContent=m+':'+s}else clearInterval(interval)},1000)}
 const spotifyCallbackPromise=handleSpotifyCallback();
 renderRoute();
