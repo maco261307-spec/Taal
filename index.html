@@ -150,18 +150,26 @@ function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
  host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Achtergrondmuziek probeert automatisch te starten…</p>';
  let busy=false;
- const attempt=async()=>{
+ const attempt=async(activationPromise=null)=>{
   if(busy||musicPlaying)return;
   if(!sessionStorage.getItem('spotify_access_token')){const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.';return}
   busy=true;
   try{
    await prepareSpotifyPlayer();
+   if(activationPromise)await activationPromise;
    await startSpotifyMusic(null);
   }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Automatisch starten wordt door de browser mogelijk geblokkeerd. '+e.message}
   finally{busy=false}
  };
  if(sessionStorage.getItem('spotify_access_token'))attempt();
  else {const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.'}
+ const activateFromGesture=()=>{
+  if(musicPlaying||busy)return;
+  const activation=spotifyPlayer&&typeof spotifyPlayer.activateElement==='function'?spotifyPlayer.activateElement():null;
+  attempt(activation);
+ };
+ document.addEventListener('keydown',activateFromGesture,{passive:true});
+ document.addEventListener('pointerdown',activateFromGesture,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!musicPlaying)attempt()});
  window.addEventListener('pageshow',()=>{if(!musicPlaying)attempt()});
  window.addEventListener('focus',()=>{if(!musicPlaying)attempt()});
