@@ -126,7 +126,7 @@ body:has(.login-template){background:radial-gradient(ellipse at 10% 5%,#dcedfc,t
 @media(max-width:520px){.manu-chat-panel{right:10px;bottom:12px;width:calc(100vw - 20px);height:min(570px,calc(100dvh - 24px))}.header-tools{gap:6px}.manu-chat-launch{padding:7px 9px;font-size:11px}}
 </style>
 </head>
-<body><header><a class="brand brand-mark" href="?"><span class="brand-symbol"><b>T</b><i>M</i></span><span class="brand-word">TAAL<span>MANU</span><small>LANGUAGE LEARNING PLATFORM</small></span></a><div class="header-tools"><div class="crumb" id="crumb">LEARN WITHOUT LIMITS</div><a class="settings-link" href="?instellingen=1">⚙ Instellingen</a></div></header><main class="wrap" id="app"></main><div id="musicPlayer" hidden></div><footer class="wrap">© 2026 TaalManu · Learn with purpose. Go further.</footer>
+<body><header><a class="brand brand-mark" href="?"><span class="brand-symbol"><b>T</b><i>M</i></span><span class="brand-word">TAAL<span>MANU</span><small>LANGUAGE LEARNING PLATFORM</small></span></a><div class="header-tools"><div class="crumb" id="crumb">LEARN WITHOUT LIMITS</div><a class="settings-link" href="?instellingen=1">⚙ Instellingen</a><button id="manuChatLaunch" class="manu-chat-launch" type="button">💬 Chat met Manu</button></div></header><main class="wrap" id="app"></main><div id="musicPlayer" hidden></div><footer class="wrap">© 2026 TaalManu · Learn with purpose. Go further.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
@@ -425,11 +425,11 @@ function nextStage(){const lessonActivation=spotifyPlayer?spotifyPlayer.activate
 function runTimer(){interval=setInterval(()=>{if(remaining>0){remaining--;let m=String(Math.floor(remaining/60)).padStart(2,'0'),s=String(remaining%60).padStart(2,'0');let t=document.getElementById('timer');if(t)t.textContent=m+':'+s}else clearInterval(interval)},1000)}
 
 function installManuChat(){
- if(document.getElementById('manuChatLaunch'))return;
- const launch=document.createElement('button');launch.id='manuChatLaunch';launch.className='manu-chat-launch';launch.type='button';launch.textContent='💬 Chat met Manu';
+ const launch=document.getElementById('manuChatLaunch')||(()=>{const b=document.createElement('button');b.id='manuChatLaunch';b.className='manu-chat-launch';b.type='button';b.textContent='💬 Chat met Manu';const h=document.querySelector('.header-tools');if(h)h.appendChild(b);return b})();
+ if(document.getElementById('manuChatPanel'))return;
  const panel=document.createElement('section');panel.id='manuChatPanel';panel.className='manu-chat-panel';panel.setAttribute('aria-label','Chat met Manu AI');
  panel.innerHTML='<div class="manu-chat-head"><div><strong>💬 Manu AI</strong><small>Jouw vriendelijke taalcoach</small></div><button class="manu-chat-close" type="button" aria-label="Chat sluiten">×</button></div><div class="manu-chat-log" id="manuChatLog" aria-live="polite"><div class="manu-chat-msg bot">Hoi! Ik ben Manu. Vraag me iets over taal, woorden of grammatica. 💙</div></div><form class="manu-chat-form" id="manuChatForm"><input id="manuChatInput" maxlength="1200" autocomplete="off" placeholder="Typ je vraag..." aria-label="Je bericht"><button id="manuChatSend" type="submit">Stuur</button></form>';
- const headerTools=document.querySelector('.header-tools');if(headerTools)headerTools.appendChild(launch);document.body.appendChild(panel);
+ document.body.appendChild(panel);
  const log=panel.querySelector('#manuChatLog'),form=panel.querySelector('#manuChatForm'),input=panel.querySelector('#manuChatInput'),send=panel.querySelector('#manuChatSend'),history=[];
  function add(text,kind){const el=document.createElement('div');el.className='manu-chat-msg '+kind;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
  function setLock(until,message){const old=panel.querySelector('.manu-chat-lock');if(old)old.remove();if(!until)return;const box=document.createElement('div');box.className='manu-chat-lock';panel.insertBefore(box,form);input.disabled=true;send.disabled=true;const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left){box.remove();input.disabled=false;send.disabled=false;clearInterval(timer);return}box.textContent=(message||'Je chat is even gepauzeerd.')+' Nog '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'.'};const timer=setInterval(tick,1000);tick()}
