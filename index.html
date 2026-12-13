@@ -125,15 +125,14 @@ async function prepareSpotifyPlayer(){
  spotifyPlayer.addListener('authentication_error',()=>{sessionStorage.removeItem('spotify_access_token');sessionStorage.removeItem('spotify_refresh_token')});
  await spotifyPlayer.connect();
 }
-async function startSpotifyMusic(button,activationPromise){
+async function startSpotifyMusic(activationPromise){
  await spotifyCallbackPromise;
  const token=await spotifyToken();if(!token){await spotifyAuthorize();return}
- button.disabled=true;
  try{
   await prepareSpotifyPlayer();
   for(let i=0;i<30&&!spotifyDeviceId;i++)await new Promise(r=>setTimeout(r,200));
   if(!spotifyDeviceId)throw new Error('Spotify-speler is niet beschikbaar. Controleer Premium en of Spotify Web Playback werkt in deze browser.');
-  if(musicPlaying){await spotifyPlayer.pause();musicPlaying=false;button.textContent='♫ Achtergrondmuziek starten';}
+  if(musicPlaying){return}
   else{
    if(activationPromise)await activationPromise;
    const fresh=await spotifyToken();
@@ -142,7 +141,7 @@ async function startSpotifyMusic(button,activationPromise){
    if(!transfer.ok&&transfer.status!==204)throw new Error((await transfer.json()).error?.message||'Spotify kon de speler niet activeren');
    const play=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',headers,body:JSON.stringify({uris:[MUSIC_TRACKS[musicTrackIndex]]})});
    if(!play.ok)throw new Error((await play.json()).error?.message||'Spotify kon niet afspelen');
-   musicPlaying=true;sessionStorage.setItem('taalmanu_music_active','1');musicTrackIndex=(musicTrackIndex+1)%MUSIC_TRACKS.length;sessionStorage.setItem('taalmanu_next_track',String(musicTrackIndex));button.textContent='♫ Muziek stoppen';
+   musicPlaying=true;sessionStorage.setItem('taalmanu_music_active','1');musicTrackIndex=(musicTrackIndex+1)%MUSIC_TRACKS.length;sessionStorage.setItem('taalmanu_next_track',String(musicTrackIndex));
    const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek speelt via Spotify.';
   }
  }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message;alert('Muziek starten lukte niet: '+e.message)}finally{button.disabled=false}
@@ -161,7 +160,7 @@ function setupMusic(){
     else status.textContent='Spotify is nog niet gekoppeld. Achtergrondmuziek wordt gestart zodra Spotify beschikbaar is.';
     return;
    }
-   await startSpotifyMusic(status,fromGesture&&spotifyPlayer?spotifyPlayer.activateElement():null);
+   await startSpotifyMusic(fromGesture&&spotifyPlayer?spotifyPlayer.activateElement():null);
   }catch(e){status.textContent='Muziek starten lukte niet: '+e.message}
  };
  if(sessionStorage.getItem('spotify_access_token')){
