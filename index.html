@@ -158,7 +158,7 @@ function setupMusic(){
   try{
    if(!sessionStorage.getItem('spotify_access_token')){
     if(fromGesture){status.textContent='Spotify wordt gekoppeld…';await spotifyAuthorize();}
-    else status.textContent='Klik ergens op de pagina om Spotify te koppelen.';
+    else status.textContent='Spotify is nog niet gekoppeld. Achtergrondmuziek wordt gestart zodra Spotify beschikbaar is.';
     return;
    }
    await startSpotifyMusic(status,fromGesture&&spotifyPlayer?spotifyPlayer.activateElement():null);
@@ -168,7 +168,7 @@ function setupMusic(){
   prepareSpotifyPlayer().then(()=>{
    if(sessionStorage.getItem('taalmanu_music_active')==='1'){status.textContent='Achtergrondmuziek speelt verder.';return}
    attempt(false);
-  }).catch(e=>{status.textContent='Spotify voorbereiden lukte niet. Klik ergens op de pagina om opnieuw te proberen.'});
+  }).catch(e=>{status.textContent='Spotify kon niet automatisch worden gestart.'});
  }else status.textContent='Spotify-muziek start automatisch zodra Spotify gekoppeld is.';
  document.addEventListener('pointerdown',()=>{if(!musicPlaying)attempt(true)},{once:true});
 }
