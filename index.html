@@ -311,13 +311,23 @@ function coachBox(target,nl){
 }
 function speakLine(text,locale){
  const synth=window.speechSynthesis;
- if(!synth||!window.SpeechSynthesisUtterance){const f=document.getElementById('feedback');if(f)f.textContent='Voorlezen wordt niet ondersteund in deze browser.';return}
+ const feedback=document.getElementById('feedback');
+ if(!synth||!window.SpeechSynthesisUtterance){if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund in deze browser. Probeer Chrome of Safari.';return}
  const value=String(text||'').trim();if(!value)return;
- synth.cancel();
  const map={'nl':'nl-BE','nl-NL':'nl-BE','en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'};
  const wanted=map[locale]||locale||'nl-BE',base=wanted.split('-')[0].toLowerCase();
- const play=()=>{const voices=synth.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(base));const u=new SpeechSynthesisUtterance(value);u.lang=wanted;u.rate=.9;if(voice)u.voice=voice;u.onerror=()=>{const f=document.getElementById('feedback');if(f)f.textContent='De stem kon niet afspelen. Controleer het mediavolume en probeer opnieuw.'};synth.speak(u)};
- if(synth.getVoices().length){play()}else{const once=()=>{synth.removeEventListener('voiceschanged',once);play()};synth.addEventListener('voiceschanged',once);setTimeout(()=>{if(!synth.speaking&&!synth.pending)play()},700)}
+ try{
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(value);
+  u.lang=wanted;u.rate=.88;u.pitch=1;u.volume=1;
+  const voices=synth.getVoices()||[];
+  const voice=voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base));
+  if(voice)u.voice=voice;
+  u.onerror=e=>{if(feedback)feedback.textContent='Voorlezen lukte niet ('+(e.error||'onbekende fout')+'). Probeer de pagina opnieuw te openen.'};
+  u.onstart=()=>{if(feedback)feedback.textContent='🔊 Audio wordt afgespeeld…'};
+  synth.resume();
+  synth.speak(u);
+ }catch(e){if(feedback)feedback.textContent='De audio kon niet starten. Probeer Chrome of Safari.';console.error(e)}
 }
 document.addEventListener('click',e=>{const button=e.target.closest('[data-speech-text]');if(button)speakLine(button.getAttribute('data-speech-text'),button.getAttribute('data-speech-locale'))});
 
