@@ -144,6 +144,7 @@ function loginGate(){stopMusic();history.replaceState({},'','?');document.title=
 async function renderRoute(){params=new URLSearchParams(location.search);langCode=params.get('taal');lessonNo=Math.max(1,Math.min(1000,Number(params.get('les')||1)));lang=languages.find(x=>x[0]===langCode);const {data:authData}=await supabaseAuthClient.auth.getSession();if(!authData.session){loginGate();return}let profile=null;try{profile=JSON.parse(localStorage.getItem('taalmanu_profile')||'null')}catch{}if(!langCode){langCode=(profile&&profile.language)||localStorage.getItem('taalmanu_language')||null;lang=languages.find(x=>x[0]===langCode)}if(profile&&profile.language&&langCode&&langCode!==profile.language){history.replaceState({},'','?taal='+profile.language);return renderRoute()}if(params.has('instellingen')){settingsPage();return}else if(params.has('activiteiten')){activityPage();return}else if(params.has('enquete')||!profile){showSurvey();return}else if(lang){if(!params.has('les'))languagePage();else startLesson();return}else{home();return}}
 window.addEventListener('popstate',renderRoute);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download'))return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;e.preventDefault();if(u.searchParams.has('les')){pauseSpotifyForLesson().finally(()=>navigateTo(u.href));return}navigateTo(u.href)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-speech-text]');if(!b)return;e.preventDefault();speakLine(b.getAttribute('data-speech-text'),b.getAttribute('data-speech-locale'));});
 
 const TM_XP='taalmanu_xp',TM_BADGES='taalmanu_badges';
 function tmXp(){return Number(localStorage.getItem(TM_XP)||0)}
@@ -321,7 +322,7 @@ function stopMusic(){
 }
 function speechButton(value,locale,label,cls='option'){
  const safe=String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- return '<button type="button" class="'+cls+'" data-speech-text="'+safe+'" data-speech-locale="'+locale+'" onclick="speakLine(this.getAttribute(\'data-speech-text\'),this.getAttribute(\'data-speech-locale\'))">'+label+'</button>';
+ return '<button type="button" class="'+cls+'" data-speech-text="'+safe+'" data-speech-locale="'+locale+'">'+label+'</button>';
 }
 function coachBox(target,nl){
  return '<div class="guide-tip"><strong>Manu</strong><br>Vertaling: '+nl+'<div class="coach-actions">'+speechButton(target,lang[0],'▶ Luister naar uitspraak','')+speechButton(nl,'nl-BE','▶ Hoor de vertaling','')+'</div></div>';
