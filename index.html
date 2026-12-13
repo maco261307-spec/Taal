@@ -312,6 +312,57 @@ function coachBox(target,nl){
 function speakLine(text,locale){
  const synth=window.speechSynthesis;
  const feedback=document.getElementById('feedback');
+ if(!synth||!window.SpeechSynthesisUtterance){
+  if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund in deze browser.';
+  return;
+ }
+ const value=String(text||'').trim();
+ if(!value)return;
+
+ const map={
+  nl:'nl-BE','nl-NL':'nl-BE',
+  en:'en-GB',fr:'fr-FR',es:'es-ES',de:'de-DE',
+  it:'it-IT',pt:'pt-PT',ja:'ja-JP',zh:'zh-CN',
+  ko:'ko-KR',ar:'ar-SA',ru:'ru-RU',sv:'sv-SE',
+  no:'nb-NO',da:'da-DK',tr:'tr-TR'
+ };
+ const wanted=map[locale]||locale||'nl-BE';
+
+ try{
+  synth.cancel();
+
+  const utterance=new SpeechSynthesisUtterance(value);
+  utterance.lang=wanted;
+  utterance.rate=0.88;
+  utterance.pitch=1;
+  utterance.volume=1;
+
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()===wanted.toLowerCase())
+    ||voices.find(v=>v.lang.toLowerCase().startsWith(wanted.split('-')[0].toLowerCase()));
+
+  if(voice)utterance.voice=voice;
+
+  utterance.onstart=()=>{
+   if(feedback)feedback.textContent='🔊 Audio wordt afgespeeld…';
+  };
+  utterance.onend=()=>{
+   if(feedback)feedback.textContent='✓ Uitspraak afgespeeld!';
+  };
+  utterance.onerror=e=>{
+   if(feedback)feedback.textContent='Voorlezen lukte niet: '+e.error+'. Controleer de geluidsinstellingen.';
+  };
+
+  synth.resume();
+  synth.speak(utterance);
+
+ }catch(e){
+  if(feedback)feedback.textContent='De audio kon niet starten. Probeer opnieuw.';
+  console.error(e);
+ }
+}
+ const synth=window.speechSynthesis;
+ const feedback=document.getElementById('feedback');
  if(!synth||!window.SpeechSynthesisUtterance){if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund in deze browser. Probeer Chrome of Safari.';return}
  const value=String(text||'').trim();if(!value)return;
  const map={'nl':'nl-BE','nl-NL':'nl-BE','en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'};
