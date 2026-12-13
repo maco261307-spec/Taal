@@ -133,10 +133,11 @@ async function startSpotifyMusic(button){
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
- host.innerHTML='<button type="button" class="btn" id="musicPlayButton">♫ Spotify koppelen en muziek starten</button>';
+ host.style.position='relative';host.style.zIndex='2';
+ host.innerHTML='<button type="button" class="btn" id="musicPlayButton" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:240px;position:relative;z-index:3;pointer-events:auto;touch-action:manipulation">♫ Klik voor achtergrond muziek</button><p id="musicStatus" class="muted" style="font-size:12px;margin:9px 0 0">Tik om Spotify te koppelen en de muziek te starten.</p>';
  const button=document.getElementById('musicPlayButton');
- if(sessionStorage.getItem('spotify_access_token'))button.textContent='♫ Achtergrondmuziek starten';
- button.addEventListener('click',()=>startSpotifyMusic(button));
+ if(sessionStorage.getItem('spotify_access_token'))button.textContent='♫ Klik voor achtergrond muziek';
+ button.addEventListener('click',async()=>{button.disabled=true;const status=document.getElementById('musicStatus');if(status)status.textContent='Spotify wordt geopend of de muziek wordt gestart…';try{await startSpotifyMusic(button)}finally{button.disabled=false}});
 }
 function stopMusic(){
  const host=document.getElementById('musicPlayer');
