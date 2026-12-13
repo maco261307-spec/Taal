@@ -123,11 +123,16 @@ async function startSpotifyMusic(button){
    await spotifyPlayer.connect();
    for(let i=0;i<30&&!spotifyDeviceId;i++)await new Promise(r=>setTimeout(r,200));
   }
-  if(!spotifyDeviceId)throw new Error('Spotify-speler kon niet verbinden. Probeer opnieuw.');
+  if(!spotifyDeviceId)throw new Error('Spotify-speler kon niet verbinden. Controleer of deze browser Spotify Web Playback ondersteunt.');
   if(musicPlaying){await spotifyPlayer.pause();musicPlaying=false;button.textContent='♫ Achtergrondmuziek starten';}
   else{
+   // Activeer de browser-audio-uitvoer na de klik van de gebruiker.
+   await spotifyPlayer.activateElement();
    const fresh=await spotifyToken();
-   await fetch('https://api.spotify.com/v1/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',headers:{Authorization:'Bearer '+fresh,'Content-Type':'application/json'},body:JSON.stringify({uris:[MUSIC_TRACKS[musicTrackIndex]]})}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error?.message||'Spotify kon niet afspelen')});
+   const headers={Authorization:'Bearer '+fresh,'Content-Type':'application/json'};
+   const transfer=await fetch('https://api.spotify.com/v1/me/player',{method:'PUT',headers,body:JSON.stringify({device_ids:[spotifyDeviceId],play:true})});
+   if(!transfer.ok&&transfer.status!==204)throw new Error((await transfer.json()).error?.message||'Spotify kon de speler niet activeren');
+   await fetch('https://api.spotify.com/v1/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',headers,body:JSON.stringify({uris:[MUSIC_TRACKS[musicTrackIndex]]})}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error?.message||'Spotify kon niet afspelen')});
    musicPlaying=true;musicTrackIndex=(musicTrackIndex+1)%MUSIC_TRACKS.length;button.textContent='♫ Muziek stoppen';
   }
  }catch(e){alert('Muziek starten lukte niet: '+e.message)}finally{button.disabled=false}
