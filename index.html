@@ -44,7 +44,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #2384
 .header-tools{display:flex;align-items:center;gap:12px}.settings-link{font-size:12px;font-weight:700;color:#176b50;border:1px solid #d5e2da;padding:8px 12px;border-radius:9px;background:#fff}
 
 .survey{max-width:760px;margin:12px auto;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 12px 35px #20354a0d}.survey h1{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin:8px 0}.survey label{display:block;font-size:13px;font-weight:700;margin:18px 0 7px}.survey select,.survey input{width:100%;padding:13px;border:1px solid #d3dde5;border-radius:9px;background:#fff;color:#172331;font:inherit}.guide-tip{padding:13px 15px;border-radius:11px;background:#eef6f1;border:1px solid #d4e7dc;color:#315b48;margin:14px 0}.guide-tip strong{color:#176b50}.coach-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.coach-actions button{border:1px solid #cbded2;background:#f3f8f5;color:#176b50;padding:9px 13px;border-radius:9px;font-weight:700}.speech-input{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
-</style><script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
+</style>
 </head>
 <body><header><a class="brand" href="?">TAAL<span>MANU</span><small>LANGUAGE LEARNING PLATFORM</small></a><div class="header-tools"><div class="crumb" id="crumb">LEARN WITHOUT LIMITS</div><a class="settings-link" href="?instellingen=1">⚙ Instellingen</a></div></header><main class="wrap" id="app"></main><div id="musicPlayer" hidden></div><footer class="wrap">© 2026 TaalManu · Learn with purpose. Go further.</footer>
 <script>
@@ -147,46 +147,31 @@ async function startSpotifyMusic(activationPromise){
   }
  }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message}
 }
-let classicalContext=null,classicalTimer=null,classicalStep=0,classicalPlaying=false,classicalPiano=null,classicalPianoLoading=null;
-const classicalMelody=[60,64,67,72,71,67,64,62,65,69,74,72,69,65,64,67,71,76,74,71,67,65,69,72,76,74,72,69,67,64,60,64];
-const pianoChords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
-async function loadClassicalPiano(){
- const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('Audio wordt niet ondersteund.');
- if(!classicalContext)classicalContext=new AudioCtx();
- if(!window.Soundfont)throw new Error('De piano-geluiden konden niet geladen worden. Controleer je internetverbinding.');
- if(!classicalPianoLoading)classicalPianoLoading=Soundfont.instrument(classicalContext,'acoustic_grand_piano',{soundfont:'MusyngKite',gain:.85});
- classicalPiano=await classicalPianoLoading;
-}
-function playClassicalBar(){
- if(!classicalPlaying||!classicalContext||!classicalPiano)return;
- const now=classicalContext.currentTime,idx=classicalStep%classicalMelody.length;
- classicalPiano.play(classicalMelody[idx],now,{duration:.78,gain:.78});
- const chord=pianoChords[Math.floor(classicalStep/8)%pianoChords.length];
- if(classicalStep%4===0){
-  classicalPiano.play(chord[0],now,{duration:1.55,gain:.48});
-  classicalPiano.play(chord[1],now+.17,{duration:1.25,gain:.36});
-  classicalPiano.play(chord[2],now+.34,{duration:1.25,gain:.34});
-  classicalPiano.play(chord[3],now+.51,{duration:1.5,gain:.4});
- }
- classicalStep++;
- classicalTimer=setTimeout(playClassicalBar,520);
-}
+let classicalAudio=null;
+const classicalAudioUrl='https://upload.wikimedia.org/wikipedia/commons/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg';
 async function startClassicalMusic(){
+ const el=document.getElementById('musicStatus');
  try{
-  await loadClassicalPiano();
-  await classicalContext.resume();
-  if(classicalPlaying)return;
-  classicalPlaying=true;playClassicalBar();
-  const el=document.getElementById('musicStatus');if(el)el.textContent='Echte pianomuziek speelt.';
- }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Pianomuziek kon niet laden: '+e.message;console.error(e)}
+  if(!classicalAudio){
+   classicalAudio=new Audio(classicalAudioUrl);
+   classicalAudio.loop=true;
+   classicalAudio.preload='auto';
+   classicalAudio.volume=0.42;
+   classicalAudio.addEventListener('error',()=>{if(el)el.textContent='De piano-opname kon niet geladen worden.'});
+  }
+  await classicalAudio.play();
+  if(el)el.textContent='Bach speelt op piano.';
+ }catch(e){
+  if(el)el.textContent='De piano-opname kon niet starten. Probeer opnieuw te klikken.';
+  console.error(e);
+ }
 }
 function pauseClassicalMusic(){
- classicalPlaying=false;if(classicalTimer)clearTimeout(classicalTimer);classicalTimer=null;
- if(classicalPiano)classicalPiano.stop();
+ if(classicalAudio)classicalAudio.pause();
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
- host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Klassiek pianomuziekje klaar.</p>';
+ host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Echte piano-opname klaar. Klik ergens om te starten.</p>';
  const activate=()=>{startClassicalMusic();document.removeEventListener('pointerdown',activate);document.removeEventListener('keydown',activate)};
  document.addEventListener('pointerdown',activate,{passive:true});
  document.addEventListener('keydown',activate,{passive:true});
@@ -194,6 +179,7 @@ function setupMusic(){
 async function pauseSpotifyForLesson(){pauseClassicalMusic()}
 async function pauseMusicForLesson(event,link){event.preventDefault();await pauseSpotifyForLesson();navigateTo(link.href)}
 function stopMusic(){
+ pauseClassicalMusic();
  const host=document.getElementById('musicPlayer');
  if(host)host.innerHTML='';
 }
