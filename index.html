@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #2384
 
 <style id="new-features">
 .header-tools{display:flex;align-items:center;gap:12px}.settings-link{font-size:12px;font-weight:700;color:#176b50;border:1px solid #d5e2da;padding:8px 12px;border-radius:9px;background:#fff}
-.music-control{position:fixed;right:20px;bottom:18px;z-index:10;background:#176b50;color:white;border:0;border-radius:99px;padding:12px 17px;font-weight:750;box-shadow:0 6px 20px #163c2a22}
+
 .survey{max-width:760px;margin:12px auto;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 12px 35px #20354a0d}.survey h1{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin:8px 0}.survey label{display:block;font-size:13px;font-weight:700;margin:18px 0 7px}.survey select,.survey input{width:100%;padding:13px;border:1px solid #d3dde5;border-radius:9px;background:#fff;color:#172331;font:inherit}.guide-tip{padding:13px 15px;border-radius:11px;background:#eef6f1;border:1px solid #d4e7dc;color:#315b48;margin:14px 0}.guide-tip strong{color:#176b50}.coach-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.coach-actions button{border:1px solid #cbded2;background:#f3f8f5;color:#176b50;padding:9px 13px;border-radius:9px;font-weight:700}.speech-input{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 </style></head>
 <body><header><a class="brand" href="?">TAAL<span>MANU</span><small>LANGUAGE LEARNING PLATFORM</small></a><div class="header-tools"><div class="crumb" id="crumb">LEARN WITHOUT LIMITS</div><a class="settings-link" href="?instellingen=1">⚙ Instellingen</a></div></header><main class="wrap" id="app"></main><footer class="wrap">© 2026 TaalManu · Learn with purpose. Go further.</footer>
@@ -68,30 +68,55 @@ const topics=['Kennismaken','Begroeten','In een café','Op reis','Familie','Eten
 const params=new URLSearchParams(location.search),langCode=params.get('taal'),lessonNo=Math.max(1,Math.min(1000,Number(params.get('les')||1))),app=document.getElementById('app');
 const lang=languages.find(x=>x[0]===langCode);
 function go(url){location.href=url}
-function home(){document.title='TaalManu — Start';document.getElementById('crumb').textContent='STARTPAGINA';const saved=localStorage.getItem('taalmanu_language');const chosen=languages.find(l=>l[0]===saved);app.innerHTML='<section class="hero"><div class="eyebrow">TAALMANU / TAALPLATFORM</div><h1>Een taal opent<br>een nieuwe wereld.</h1><p class="muted">Leer doelgericht met Manu en Ferre. Je gekozen taal en leertraject staan voor je klaar.</p>'+(saved?'<a class="btn" href="?taal='+saved+'">Verder leren · '+chosen[1]+' →</a>':'<a class="btn" href="?enquete=1">Start jouw leertraject →</a>')+'</section>'+(chosen?'<div class="topline"><div><div class="eyebrow">JOUW LEERTRAJECT</div><h2>Je gekozen taal</h2></div><a class="settings-link" href="?instellingen=1">Taal wijzigen in instellingen</a></div><div class="grid"><a class="card" href="?taal='+chosen[0]+'"><div class="code">'+chosen[0].toUpperCase()+'</div><b>'+chosen[1]+'</b><small>'+chosen[2]+'</small></a></div>':'')+guidesSection()+'<button class="music-control" id="musicToggle">♫ Start achtergrondmuziek</button>';setupMusic()}
+function home(){document.title='TaalManu — Start';document.getElementById('crumb').textContent='STARTPAGINA';const saved=localStorage.getItem('taalmanu_language');const chosen=languages.find(l=>l[0]===saved);app.innerHTML='<section class="hero"><div class="eyebrow">TAALMANU / TAALPLATFORM</div><h1>Een taal opent<br>een nieuwe wereld.</h1><p class="muted">Leer doelgericht met Manu en Ferre. Je gekozen taal en leertraject staan voor je klaar.</p>'+(saved?'<a class="btn" href="?taal='+saved+'">Verder leren · '+chosen[1]+' →</a>':'<a class="btn" href="?enquete=1">Start jouw leertraject →</a>')+'</section>'+(chosen?'<div class="topline"><div><div class="eyebrow">JOUW LEERTRAJECT</div><h2>Je gekozen taal</h2></div><a class="settings-link" href="?instellingen=1">Taal wijzigen in instellingen</a></div><div class="grid"><a class="card" href="?taal='+chosen[0]+'"><div class="code">'+chosen[0].toUpperCase()+'</div><b>'+chosen[1]+'</b><small>'+chosen[2]+'</small></a></div>':'')+guidesSection();setupMusic()}
 function guidesSection(){return '<section class="guides"><div class="eyebrow">JOUW TAALGIDSEN</div><h2>Leer samen met Manu &amp; Ferre</h2><p class="guides-intro">Twee broers, één missie: jou helpen om stap voor stap een nieuwe taal te leren. Ze begeleiden je bij woordenschat, oefeningen en je leertraject.</p><div class="guide-grid"><article class="guide-card"><div class="guide-avatar">M</div><div><h3>Manu</h3><p>Helpt je nieuwe woorden begrijpen en onthouden.</p></div></article><article class="guide-card"><div class="guide-avatar">F</div><div><h3>Ferre</h3><p>Daagt je uit met oefeningen en praktische taalopdrachten.</p></div></article></div></section>'}
 
 function showSurvey(){document.title='TaalManu — Kennismaking';document.getElementById('crumb').textContent='JOUW LEERTRAJECT';app.innerHTML='<section class="survey"><div class="eyebrow">EERSTE BEZOEK / 01</div><h1>Welkom bij TaalManu.</h1><p class="muted">Vertel ons kort wat je zoekt. Zo zetten we jouw leertraject klaar.</p><form id="surveyForm"><label for="surveyName">Hoe mogen we je noemen? (optioneel)</label><input id="surveyName" placeholder="Voornaam of bijnaam"><label for="surveyLang">Welke taal wil je leren?</label><select id="surveyLang" required><option value="">Kies een taal</option>'+languages.map(l=>'<option value="'+l[0]+'">'+l[1]+'</option>').join('')+'</select><label for="surveyWhy">Waarom wil je deze taal leren?</label><select id="surveyWhy" required><option value="">Kies een reden</option><option>Voor reizen</option><option>Voor school of studie</option><option>Voor werk of later</option><option>Om met mensen te praten</option><option>Uit interesse</option><option>Een andere reden</option></select><label for="surveyFound">Hoe heb je TaalManu gevonden?</label><select id="surveyFound" required><option value="">Kies een antwoord</option><option>Via vrienden of familie</option><option>Via school</option><option>Via sociale media</option><option>Via een zoekmachine</option><option>Anders</option></select><label for="surveyFrequency">Hoe vaak wil je oefenen?</label><select id="surveyFrequency" required><option value="">Kies hoe vaak</option><option>Elke dag</option><option>Een paar keer per week</option><option>Eén keer per week</option><option>Wanneer ik tijd heb</option></select><button class="btn" style="margin-top:24px;width:100%" type="submit">Bewaar mijn keuzes →</button></form></section>';document.getElementById('surveyForm').onsubmit=e=>{e.preventDefault();const p={name:document.getElementById('surveyName').value,language:document.getElementById('surveyLang').value,why:document.getElementById('surveyWhy').value,found:document.getElementById('surveyFound').value,frequency:document.getElementById('surveyFrequency').value};localStorage.setItem('taalmanu_profile',JSON.stringify(p));localStorage.setItem('taalmanu_language',p.language);go('?taal='+p.language)}}
-function settingsPage(){document.title='TaalManu — Instellingen';document.getElementById('crumb').textContent='INSTELLINGEN';const current=localStorage.getItem('taalmanu_language')||'';const musicPref=localStorage.getItem('taalmanu_music')!=='off';app.innerHTML='<section class="survey"><div class="eyebrow">VOORKEUREN</div><h1>Instellingen</h1><p class="muted">Beheer je leertaal en achtergrondmuziek.</p><form id="settingsForm"><label for="changeLang">Mijn leertaal</label><select id="changeLang">'+languages.map(l=>'<option value="'+l[0]+'" '+(l[0]===current?'selected':'')+'>'+l[1]+'</option>').join('')+'</select><label style="display:flex;align-items:center;gap:10px;margin-top:22px"><input id="musicPref" type="checkbox" style="width:18px;height:18px" '+(musicPref?'checked':'')+'> Automatische achtergrondmuziek inschakelen</label><p class="muted" style="font-size:12px">Als je browser automatisch geluid blokkeert, moet je de muziek één keer zelf starten.</p><button class="btn" style="margin-top:22px;width:100%">Instellingen bewaren</button></form><p style="margin-top:20px"><a class="btn ghost" href="?">← Terug naar startpagina</a></p></section>';document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();const code=document.getElementById('changeLang').value;localStorage.setItem('taalmanu_language',code);localStorage.setItem('taalmanu_music',document.getElementById('musicPref').checked?'on':'off');let p={};try{p=JSON.parse(localStorage.getItem('taalmanu_profile')||'{}')}catch{}p.language=code;localStorage.setItem('taalmanu_profile',JSON.stringify(p));go('?taal='+code)}}let musicFrame=null,musicOn=false;
+function settingsPage(){document.title='TaalManu — Instellingen';document.getElementById('crumb').textContent='INSTELLINGEN';const current=localStorage.getItem('taalmanu_language')||'';const musicPref=localStorage.getItem('taalmanu_music')!=='off';app.innerHTML='<section class="survey"><div class="eyebrow">VOORKEUREN</div><h1>Instellingen</h1><p class="muted">Beheer je leertaal en automatische achtergrondmuziek.</p><form id="settingsForm"><label for="changeLang">Mijn leertaal</label><select id="changeLang">'+languages.map(l=>'<option value="'+l[0]+'" '+(l[0]===current?'selected':'')+'>'+l[1]+'</option>').join('')+'</select><label style="display:flex;align-items:center;gap:10px;margin-top:22px"><input id="musicPref" type="checkbox" style="width:18px;height:18px" '+(musicPref?'checked':'')+'> Automatische achtergrondmuziek inschakelen</label><p class="muted" style="font-size:12px">De muziek speelt automatisch op de startpagina als je browser geluid toestaat. In sommige browsers moet je eerst één keer ergens op de pagina tikken of klikken.</p><button class="btn" style="margin-top:22px;width:100%">Instellingen bewaren</button></form><p style="margin-top:20px"><a class="btn ghost" href="?">← Terug naar startpagina</a></p></section>';document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();const code=document.getElementById('changeLang').value;localStorage.setItem('taalmanu_language',code);localStorage.setItem('taalmanu_music',document.getElementById('musicPref').checked?'on':'off');let p={};try{p=JSON.parse(localStorage.getItem('taalmanu_profile')||'{}')}catch{}p.language=code;localStorage.setItem('taalmanu_profile',JSON.stringify(p));go('?taal='+code)}}let musicContext=null,musicMaster=null,musicTimer=null,musicOn=false,musicStep=0,musicPattern=0;
 function setupMusic(){
- const b=document.getElementById('musicToggle');if(!b)return;
- const enabled=localStorage.getItem('taalmanu_music')!=='off';
- b.style.display=enabled?'block':'none';if(!enabled)return;
- b.textContent='♫ Start muziek';
- b.onclick=()=>{
-  if(musicOn){stopMusic();b.textContent='♫ Start muziek';return}
-  const frame=document.createElement('iframe');
-  frame.title='TaalManu muziekspeler';
-  frame.width='240';frame.height='200';
-  frame.style.cssText='position:fixed;right:16px;bottom:76px;width:240px;height:200px;z-index:20;border:1px solid #293646;border-radius:12px;background:#000';
-  frame.allow='autoplay; encrypted-media; picture-in-picture';
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/5dWeeUIZFgA?autoplay=1&controls=1&loop=1&playlist=EkGiGf8utCM,5dWeeUIZFgA&playsinline=1';
-  document.body.appendChild(frame);musicFrame=frame;musicOn=true;
-  b.textContent='Ⅱ Muziek uitzetten';
- };
+ if(localStorage.getItem('taalmanu_music')==='off')return;
+ startMusic();
+ if(!musicOn){
+  const unlock=()=>{startMusic();if(musicOn){document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock)}};
+  document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
+ }
 }
-function stopMusic(){if(musicFrame){musicFrame.remove();musicFrame=null}musicOn=false}
+function startMusic(){
+ if(musicOn||localStorage.getItem('taalmanu_music')==='off')return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  musicContext=new AC();musicMaster=musicContext.createGain();musicMaster.gain.value=.12;musicMaster.connect(musicContext.destination);
+  musicOn=true;musicStep=0;musicPattern=Math.floor(Math.random()*4);
+  const scales=[[0,3,5,7,10],[0,2,5,7,9],[0,4,5,7,11],[0,2,4,7,9]];
+  const roots=[48,50,53,55,57,60];const root=roots[Math.floor(Math.random()*roots.length)];
+  function tone(freq,duration,volume,type='sine',delay=0){
+   const o=musicContext.createOscillator(),g=musicContext.createGain(),t=musicContext.currentTime+delay;
+   o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+   o.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+duration+.03);
+  }
+  function tick(){
+   if(!musicOn||!musicContext)return;
+   if(musicContext.state==='running'){
+    const beat=musicStep%16,bar=Math.floor(musicStep/16)%4,scale=scales[musicPattern],note=scale[Math.floor(Math.random()*scale.length)];
+    const hz=n=>440*Math.pow(2,(n-69)/12);
+    if(beat%4===0)tone(hz(root-12+(bar%2?5:0)),.48,.10,'triangle');
+    if(beat%2===0)tone(hz(root+scale[(beat/2+bar)%scale.length]),.22,.045,'sine');
+    if(Math.random()>.24)tone(hz(root+12+note+(Math.random()>.65?12:0)),.16,.025,'sine',.015);
+    if(beat===0||beat===8)tone(90,.07,.018,'sine');
+    if(beat===4||beat===12)tone(175,.055,.012,'triangle');
+   }
+   musicStep++;if(musicStep%64===0)musicPattern=Math.floor(Math.random()*scales.length);
+   musicTimer=setTimeout(tick,250);
+  }
+  musicContext.resume().then(()=>{if(musicOn)tick()}).catch(()=>{musicOn=false});
+ }catch(e){musicOn=false}
+}
+function stopMusic(){
+ musicOn=false;if(musicTimer){clearTimeout(musicTimer);musicTimer=null}
+ if(musicMaster&&musicContext){try{musicMaster.gain.setTargetAtTime(.0001,musicContext.currentTime,.04)}catch{}}
+ if(musicContext){const old=musicContext;musicContext=null;setTimeout(()=>old.close().catch(()=>{}),180)}
+ musicMaster=null;
+}
 function coachBox(target,nl){return '<div class="guide-tip"><strong>Manu &amp; Ferre</strong><br>Vertaling: '+nl+'<div class="coach-actions"><button type="button" onclick="speakLine('+JSON.stringify(target)+','+JSON.stringify(lang[0])+')">▶ Hoor de zin</button><button type="button" onclick="speakLine('+JSON.stringify(nl)+',\'nl-NL\')">▶ Hoor de vertaling</button></div></div>'}
 function speakLine(text,locale){if(!('speechSynthesis'in window)){alert('Voorlezen wordt niet ondersteund in deze browser.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=locale==='nl-NL'?'nl-NL':({'en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'}[locale]||locale);u.rate=.9;speechSynthesis.speak(u)}
 function startSpeechInput(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById(id).placeholder='Spraakherkenning niet beschikbaar; typ je antwoord.';return}const rec=new SR();rec.lang=({'en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'}[lang[0]]||'en-GB');rec.onresult=e=>document.getElementById(id).value=e.results[0][0].transcript;rec.onerror=()=>document.getElementById('feedback').textContent='Spraakherkenning lukte niet. Je kunt ook typen.';rec.start()}
