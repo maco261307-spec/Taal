@@ -75,12 +75,15 @@ function showSurvey(){document.title='TaalManu — Kennismaking';document.getEle
 function settingsPage(){document.title='TaalManu — Instellingen';document.getElementById('crumb').textContent='INSTELLINGEN';const current=localStorage.getItem('taalmanu_language')||'';app.innerHTML='<section class="survey"><div class="eyebrow">VOORKEUREN</div><h1>Instellingen</h1><p class="muted">Beheer je leertaal en automatische achtergrondmuziek.</p><form id="settingsForm"><label for="changeLang">Mijn leertaal</label><select id="changeLang">'+languages.map(l=>'<option value="'+l[0]+'" '+(l[0]===current?'selected':'')+'>'+l[1]+'</option>').join('')+'</select><button class="btn" style="margin-top:22px;width:100%">Instellingen bewaren</button></form><p style="margin-top:20px"><a class="btn ghost" href="?">← Terug naar startpagina</a></p></section>';document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();const code=document.getElementById('changeLang').value;localStorage.setItem('taalmanu_language',code);let p={};try{p=JSON.parse(localStorage.getItem('taalmanu_profile')||'{}')}catch{}p.language=code;localStorage.setItem('taalmanu_profile',JSON.stringify(p));go('?taal='+code)}}function setupMusic(){
  const host=document.getElementById('musicPlayer');
  if(!host)return;
- host.innerHTML='<button type="button" class="btn" id="musicPlayButton">♫ Klik voor achtergrond muziek</button>';
- const songs=['https://www.youtube.com/watch?v=5dWeeUIZFgA','https://www.youtube.com/watch?v=EkGiGf8utCM'];
+ host.innerHTML='<button type="button" class="btn" id="musicPlayButton">♫ Klik voor achtergrond muziek</button><div id="musicFrameWrap" style="display:none;margin-top:12px;max-width:360px"></div>';
+ const songs=['5dWeeUIZFgA','EkGiGf8utCM'];
  let nextSong=0;
  document.getElementById('musicPlayButton').addEventListener('click',()=>{
-   window.open(songs[nextSong], '_blank', 'noopener,noreferrer');
+   const wrap=document.getElementById('musicFrameWrap');
+   const id=songs[nextSong];
    nextSong=(nextSong+1)%songs.length;
+   wrap.style.display='block';
+   wrap.innerHTML='<iframe title="Achtergrondmuziek" width="320" height="200" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&controls=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="display:block;border:0;border-radius:12px;max-width:100%"></iframe>';
  });
 }
 function stopMusic(){
