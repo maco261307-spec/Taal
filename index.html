@@ -321,33 +321,43 @@ function stopMusic(){
 }
 function speechButton(value,locale,label,cls='option'){
  const safe=String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- return '<button type="button" class="'+cls+'" data-speech-text="'+safe+'" data-speech-locale="'+locale+'">'+label+'</button>';
+ return '<button type="button" class="'+cls+'" data-speech-text="'+safe+'" data-speech-locale="'+locale+'" onclick="speakLine(this.getAttribute(\'data-speech-text\'),this.getAttribute(\'data-speech-locale\'))">'+label+'</button>';
 }
 function coachBox(target,nl){
  return '<div class="guide-tip"><strong>Manu</strong><br>Vertaling: '+nl+'<div class="coach-actions">'+speechButton(target,lang[0],'▶ Luister naar uitspraak','')+speechButton(nl,'nl-BE','▶ Hoor de vertaling','')+'</div></div>';
 }
+let tmActiveUtterance=null;
 function speakLine(text,locale){
- const synth=window.speechSynthesis,feedback=document.getElementById('feedback');
- if(!synth||!window.SpeechSynthesisUtterance){if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund. Probeer Chrome of Safari.';return}
- const value=String(text||'').trim();if(!value)return;
+ const synth=window.speechSynthesis;
+ const value=String(text||'').trim();
+ const feedback=document.getElementById('feedback');
+ if(!value)return;
+ if(!synth||!window.SpeechSynthesisUtterance){
+  if(feedback)feedback.textContent='Deze browser ondersteunt geen gesproken audio. Probeer Chrome, Safari of Edge.';
+  return;
+ }
  const map={'nl':'nl-BE','nl-NL':'nl-BE','en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'};
- const wanted=map[locale]||locale||'nl-BE',base=wanted.split('-')[0].toLowerCase();
+ const wanted=map[locale]||locale||'nl-BE';
  try{
   synth.cancel();
-  const u=new SpeechSynthesisUtterance(value);
-  u.lang=wanted;u.rate=0.9;u.pitch=1;u.volume=1;
-  const chooseVoice=()=>{const voices=synth.getVoices()||[];return voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base))||null};
-  const voice=chooseVoice();if(voice)u.voice=voice;
-  u.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
-  u.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.'};
-  u.onerror=ev=>{if(feedback)feedback.textContent='Audiofout: '+(ev.error||'voorlezen is geblokkeerd')+'. Controleer het mediavolume en probeer opnieuw.'};
+  const utterance=new SpeechSynthesisUtterance(value);
+  tmActiveUtterance=utterance;
+  utterance.lang=wanted;utterance.rate=0.88;utterance.pitch=1;utterance.volume=1;
+  const voices=synth.getVoices?synth.getVoices():[];
+  const base=wanted.split('-')[0].toLowerCase();
+  const voice=voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base));
+  if(voice)utterance.voice=voice;
+  utterance.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
+  utterance.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.';tmActiveUtterance=null};
+  utterance.onerror=ev=>{if(feedback)feedback.textContent='Voorlezen is door de browser gestopt ('+(ev.error||'audiofout')+'). Controleer het mediavolume en de browserinstellingen.';tmActiveUtterance=null};
   if(feedback)feedback.textContent='Audio wordt gestart…';
   synth.resume();
-  synth.speak(u);
-  setTimeout(()=>{if(synth.pending&&!synth.speaking){synth.cancel();const retry=new SpeechSynthesisUtterance(value);retry.lang=wanted;retry.rate=0.9;retry.volume=1;retry.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};retry.onerror=ev=>{if(feedback)feedback.textContent='Voorlezen lukt niet: '+(ev.error||'controleer je browserinstellingen')};synth.resume();synth.speak(retry)}},700);
- }catch(e){if(feedback)feedback.textContent='De audio kon niet starten. Probeer Chrome of Safari.';console.error(e)}
+  synth.speak(utterance);
+ }catch(err){
+  if(feedback)feedback.textContent='Audio kon niet starten: '+(err.message||'onbekende fout');
+  console.error(err);
+ }
 }
-document.addEventListener('click',e=>{const button=e.target.closest('[data-speech-text]');if(button)speakLine(button.getAttribute('data-speech-text'),button.getAttribute('data-speech-locale'))});
 
 function startSpeechInput(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById(id).placeholder='Spraakherkenning niet beschikbaar; typ je antwoord.';return}const rec=new SR();rec.lang=({'en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'}[lang[0]]||'en-GB');rec.onresult=e=>document.getElementById(id).value=e.results[0][0].transcript;rec.onerror=()=>document.getElementById('feedback').textContent='Spraakherkenning lukte niet. Je kunt ook typen.';rec.start()}
 
