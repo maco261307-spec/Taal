@@ -198,35 +198,34 @@ async function startSpotifyMusic(activationPromise){
 let beepContext=null,beepTimer=null,beepStep=0;
 function playSoftBeep(){
  if(!beepContext)return;
- // Een eigen melodietje in vier muzikale zinnen, met afwisselende noten en ritme.
- const melody=[
-  [523,1],[659,0.5],[784,0.5],[880,1],[784,1],
-  [698,0.5],[784,0.5],[659,1.5],[0,0.5],
-  [587,1],[698,0.5],[880,0.5],[988,1],[880,1],
-  [784,0.5],[698,0.5],[659,1.5],[0,0.5],
-  [523,0.5],[587,0.5],[659,1],[784,1],[659,1],
-  [587,0.5],[523,0.5],[440,1.5],[0,0.5],
-  [494,0.5],[587,0.5],[659,1],[698,0.5],[784,0.5],
-  [659,1],[587,0.5],[523,1.5]
- ];
- const now=beepContext.currentTime, beat=0.34;
- let offset=0;
- melody.forEach(([frequency,beats])=>{
-  const start=now+offset*beat;
-  if(frequency){
-   const osc=beepContext.createOscillator(),gain=beepContext.createGain();
-   osc.type='sine';osc.frequency.setValueAtTime(frequency,start);
-   gain.gain.setValueAtTime(0.0001,start);
-   gain.gain.exponentialRampToValueAtTime(0.075,start+0.025);
-   gain.gain.setValueAtTime(0.075,start+Math.max(0.04,beats*beat*0.72));
-   gain.gain.exponentialRampToValueAtTime(0.0001,start+beats*beat*0.9);
-   osc.connect(gain);gain.connect(beepContext.destination);
-   osc.start(start);osc.stop(start+beats*beat);
-  }
-  offset+=beats;
- });
+ const bpm=132,beat=60/bpm,bar=beat*4,now=beepContext.currentTime;
+ const lead=[659,784,988,784,587,698,880,698,523,659,784,659,587,698,784,587];
+ const bass=[131,131,165,165,110,110,147,147];
+ const step=beepStep%lead.length;
+ const t=now+0.035;
+ function voice(freq,start,duration,type,volume){
+  const osc=beepContext.createOscillator(),gain=beepContext.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+0.012);
+  gain.gain.setValueAtTime(volume,start+duration*0.65);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+  osc.connect(gain);gain.connect(beepContext.destination);
+  osc.start(start);osc.stop(start+duration+0.01);
+ }
+ // Snelle, originele arcade-synthmelodie met bas en ritmische accenten.
+ voice(lead[step],t,beat*0.78,'sawtooth',0.035);
+ if(step%2===0)voice(bass[(step/2)%bass.length],t,beat*1.65,'triangle',0.075);
+ if(step%4===0)voice(lead[(step+4)%lead.length]*2,t,beat*0.22,'square',0.012);
+ // Zachte elektronische kick op de eerste en derde tel.
+ if(step%4===0){
+  const kick=beepContext.createOscillator(),kg=beepContext.createGain();
+  kick.type='sine';kick.frequency.setValueAtTime(125,t);kick.frequency.exponentialRampToValueAtTime(48,t+0.12);
+  kg.gain.setValueAtTime(0.12,t);kg.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+  kick.connect(kg);kg.connect(beepContext.destination);kick.start(t);kick.stop(t+0.15);
+ }
  beepStep++;
- return offset*beat;
+ return beat;
 }
 async function startClassicalMusic(){
  const el=document.getElementById('musicStatus');
@@ -236,12 +235,12 @@ async function startClassicalMusic(){
   if(!beepContext)beepContext=new AudioContextClass();
   await beepContext.resume();
   if(!beepTimer){
-   const playLoop=()=>{const length=playSoftBeep()||8;beepTimer=setTimeout(playLoop,length*1000+180)};
+   const playLoop=()=>{const length=playSoftBeep()||0.45;beepTimer=setTimeout(playLoop,length*1000)};
    playLoop();
   }
-  if(el)el.textContent='Een vrolijk elektronisch melodietje speelt.';
+  if(el)el.textContent='De elektronische arcade-muziek speelt.';
  }catch(e){
-  if(el)el.textContent='Het melodietje kon niet starten. Probeer opnieuw te klikken.';
+  if(el)el.textContent='De muziek kon niet starten. Probeer opnieuw te klikken.';
   console.error(e);
  }
 }
