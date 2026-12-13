@@ -149,23 +149,28 @@ async function startSpotifyMusic(activationPromise){
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
  host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Achtergrondmuziek probeert automatisch te starten…</p>';
- let busy=false;
+ let busy=false,pendingActivation=null;
  const attempt=async(activationPromise=null)=>{
+  if(activationPromise)pendingActivation=activationPromise;
   if(busy||musicPlaying)return;
   if(!sessionStorage.getItem('spotify_access_token')){const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.';return}
   busy=true;
   try{
    await prepareSpotifyPlayer();
-   if(activationPromise)await activationPromise;
+   const activation=pendingActivation;pendingActivation=null;
+   if(activation)await activation;
    await startSpotifyMusic(null);
-  }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Automatisch starten wordt door de browser mogelijk geblokkeerd. '+e.message}
-  finally{busy=false}
+  }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Muziek kon niet starten: '+e.message}
+  finally{busy=false;if(pendingActivation&&!musicPlaying){const next=pendingActivation;pendingActivation=null;attempt(next)}}
  };
  if(sessionStorage.getItem('spotify_access_token'))attempt();
  else {const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.'}
  const activateFromGesture=()=>{
-  if(musicPlaying||busy)return;
-  const activation=spotifyPlayer&&typeof spotifyPlayer.activateElement==='function'?spotifyPlayer.activateElement():null;
+  if(musicPlaying)return;
+  let activation=null;
+  if(spotifyPlayer&&typeof spotifyPlayer.activateElement==='function'){
+   try{activation=spotifyPlayer.activateElement()}catch(e){}
+  }
   attempt(activation);
  };
  document.addEventListener('keydown',activateFromGesture,{passive:true});
