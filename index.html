@@ -148,27 +148,23 @@ async function startSpotifyMusic(activationPromise){
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
- host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Achtergrondmuziek wordt gestart…</p>';
- const status=document.getElementById('musicStatus');
- let attempted=false;
- const attempt=async fromGesture=>{
-  if(attempted&&musicPlaying)return;
-  attempted=true;
+ host.innerHTML='<p id="musicStatus" class="muted" style="font-size:12px;margin:0">Achtergrondmuziek probeert automatisch te starten…</p>';
+ let busy=false;
+ const attempt=async()=>{
+  if(busy||musicPlaying)return;
+  if(!sessionStorage.getItem('spotify_access_token')){const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.';return}
+  busy=true;
   try{
-   if(!sessionStorage.getItem('spotify_access_token')){
-    if(fromGesture){status.textContent='Spotify wordt gekoppeld…';await spotifyAuthorize();}
-    else status.textContent='Spotify is nog niet gekoppeld. Achtergrondmuziek wordt gestart zodra Spotify beschikbaar is.';
-    return;
-   }
-   await startSpotifyMusic(fromGesture&&spotifyPlayer?spotifyPlayer.activateElement():null);
-  }catch(e){status.textContent='Muziek starten lukte niet: '+e.message}
+   await prepareSpotifyPlayer();
+   await startSpotifyMusic(null);
+  }catch(e){const el=document.getElementById('musicStatus');if(el)el.textContent='Automatisch starten wordt door de browser mogelijk geblokkeerd. '+e.message}
+  finally{busy=false}
  };
- if(sessionStorage.getItem('spotify_access_token')){
-  prepareSpotifyPlayer().then(()=>{
-   attempt(false);
-  }).catch(e=>{status.textContent='Spotify kon niet automatisch worden gestart.'});
- }else status.textContent='Spotify-muziek start automatisch zodra Spotify gekoppeld is.';
- document.addEventListener('pointerdown',()=>{if(!musicPlaying)attempt(true)},{once:true});
+ if(sessionStorage.getItem('spotify_access_token'))attempt();
+ else {const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify moet eerst eenmalig gekoppeld worden.'}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!musicPlaying)attempt()});
+ window.addEventListener('pageshow',()=>{if(!musicPlaying)attempt()});
+ window.addEventListener('focus',()=>{if(!musicPlaying)attempt()});
 }
 async function pauseSpotifyForLesson(){
  sessionStorage.setItem('taalmanu_music_active','0');
