@@ -198,16 +198,35 @@ async function startSpotifyMusic(activationPromise){
 let beepContext=null,beepTimer=null,beepStep=0;
 function playSoftBeep(){
  if(!beepContext)return;
- const notes=[523,659,784,659,587,698,880,698,523,587,659,784,659,587,523,523];
- const now=beepContext.currentTime;
- const osc=beepContext.createOscillator(),gain=beepContext.createGain();
- osc.type='triangle';osc.frequency.value=notes[beepStep%notes.length];
- gain.gain.setValueAtTime(0.0001,now);
- gain.gain.exponentialRampToValueAtTime(0.065,now+0.035);
- gain.gain.setValueAtTime(0.065,now+0.19);
- gain.gain.exponentialRampToValueAtTime(0.0001,now+0.25);
- osc.connect(gain);gain.connect(beepContext.destination);
- osc.start(now);osc.stop(now+0.26);beepStep++;
+ // Een eigen melodietje in vier muzikale zinnen, met afwisselende noten en ritme.
+ const melody=[
+  [523,1],[659,0.5],[784,0.5],[880,1],[784,1],
+  [698,0.5],[784,0.5],[659,1.5],[0,0.5],
+  [587,1],[698,0.5],[880,0.5],[988,1],[880,1],
+  [784,0.5],[698,0.5],[659,1.5],[0,0.5],
+  [523,0.5],[587,0.5],[659,1],[784,1],[659,1],
+  [587,0.5],[523,0.5],[440,1.5],[0,0.5],
+  [494,0.5],[587,0.5],[659,1],[698,0.5],[784,0.5],
+  [659,1],[587,0.5],[523,1.5]
+ ];
+ const now=beepContext.currentTime, beat=0.34;
+ let offset=0;
+ melody.forEach(([frequency,beats])=>{
+  const start=now+offset*beat;
+  if(frequency){
+   const osc=beepContext.createOscillator(),gain=beepContext.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0.0001,start);
+   gain.gain.exponentialRampToValueAtTime(0.075,start+0.025);
+   gain.gain.setValueAtTime(0.075,start+Math.max(0.04,beats*beat*0.72));
+   gain.gain.exponentialRampToValueAtTime(0.0001,start+beats*beat*0.9);
+   osc.connect(gain);gain.connect(beepContext.destination);
+   osc.start(start);osc.stop(start+beats*beat);
+  }
+  offset+=beats;
+ });
+ beepStep++;
+ return offset*beat;
 }
 async function startClassicalMusic(){
  const el=document.getElementById('musicStatus');
@@ -216,15 +235,18 @@ async function startClassicalMusic(){
   if(!AudioContextClass)throw new Error('Audio wordt niet ondersteund');
   if(!beepContext)beepContext=new AudioContextClass();
   await beepContext.resume();
-  if(!beepTimer){playSoftBeep();beepTimer=setInterval(playSoftBeep,290)}
-  if(el)el.textContent='Zachte elektronische piepjes spelen.';
+  if(!beepTimer){
+   const playLoop=()=>{const length=playSoftBeep()||8;beepTimer=setTimeout(playLoop,length*1000+180)};
+   playLoop();
+  }
+  if(el)el.textContent='Een vrolijk elektronisch melodietje speelt.';
  }catch(e){
-  if(el)el.textContent='De piepgeluidjes konden niet starten. Probeer opnieuw te klikken.';
+  if(el)el.textContent='Het melodietje kon niet starten. Probeer opnieuw te klikken.';
   console.error(e);
  }
 }
 function pauseClassicalMusic(){
- if(beepTimer){clearInterval(beepTimer);beepTimer=null}
+ if(beepTimer){clearTimeout(beepTimer);beepTimer=null}
  if(beepContext)beepContext.suspend();
 }
 function setupMusic(){
