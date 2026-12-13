@@ -71,48 +71,58 @@ function go(url){location.href=url}
 function home(){document.title='TaalManu — Start';document.getElementById('crumb').textContent='STARTPAGINA';const saved=localStorage.getItem('taalmanu_language');const chosen=languages.find(l=>l[0]===saved);app.innerHTML='<section class="hero"><div class="eyebrow">TAALMANU / TAALPLATFORM</div><h1>Een taal opent<br>een nieuwe wereld.</h1><p class="muted">Leer doelgericht met Manu en Ferre. Je gekozen taal en leertraject staan voor je klaar.</p>'+(saved?'<a class="btn" href="?taal='+saved+'">Verder leren · '+chosen[1]+' →</a>':'<a class="btn" href="?enquete=1">Start jouw leertraject →</a>')+'</section>'+(chosen?'<div class="topline"><div><div class="eyebrow">JOUW LEERTRAJECT</div><h2>Je gekozen taal</h2></div><a class="settings-link" href="?instellingen=1">Taal wijzigen in instellingen</a></div><div class="grid"><a class="card" href="?taal='+chosen[0]+'"><div class="code">'+chosen[0].toUpperCase()+'</div><b>'+chosen[1]+'</b><small>'+chosen[2]+'</small></a></div>':'')+guidesSection();setupMusic()}
 function guidesSection(){return '<section class="guides"><div class="eyebrow">JOUW TAALGIDSEN</div><h2>Leer samen met Manu &amp; Ferre</h2><p class="guides-intro">Twee broers, één missie: jou helpen om stap voor stap een nieuwe taal te leren. Ze begeleiden je bij woordenschat, oefeningen en je leertraject.</p><div class="guide-grid"><article class="guide-card"><div class="guide-avatar">M</div><div><h3>Manu</h3><p>Helpt je nieuwe woorden begrijpen en onthouden.</p></div></article><article class="guide-card"><div class="guide-avatar">F</div><div><h3>Ferre</h3><p>Daagt je uit met oefeningen en praktische taalopdrachten.</p></div></article></div></section>'}
 
-function showSurvey(){document.title='TaalManu — Kennismaking';document.getElementById('crumb').textContent='JOUW LEERTRAJECT';app.innerHTML='<section class="survey"><div class="eyebrow">EERSTE BEZOEK / 01</div><h1>Welkom bij TaalManu.</h1><p class="muted">Vertel ons kort wat je zoekt. Zo zetten we jouw leertraject klaar.</p><form id="surveyForm"><label for="surveyName">Hoe mogen we je noemen? (optioneel)</label><input id="surveyName" placeholder="Voornaam of bijnaam"><label for="surveyLang">Welke taal wil je leren?</label><select id="surveyLang" required><option value="">Kies een taal</option>'+languages.map(l=>'<option value="'+l[0]+'">'+l[1]+'</option>').join('')+'</select><label for="surveyWhy">Waarom wil je deze taal leren?</label><select id="surveyWhy" required><option value="">Kies een reden</option><option>Voor reizen</option><option>Voor school of studie</option><option>Voor werk of later</option><option>Om met mensen te praten</option><option>Uit interesse</option><option>Een andere reden</option></select><label for="surveyFound">Hoe heb je TaalManu gevonden?</label><select id="surveyFound" required><option value="">Kies een antwoord</option><option>Via vrienden of familie</option><option>Via school</option><option>Via sociale media</option><option>Via een zoekmachine</option><option>Anders</option></select><label for="surveyFrequency">Hoe vaak wil je oefenen?</label><select id="surveyFrequency" required><option value="">Kies hoe vaak</option><option>Elke dag</option><option>Een paar keer per week</option><option>Eén keer per week</option><option>Wanneer ik tijd heb</option></select><button class="btn" style="margin-top:24px;width:100%" type="submit">Bewaar mijn keuzes →</button></form></section>';document.getElementById('surveyForm').onsubmit=e=>{e.preventDefault();const p={name:document.getElementById('surveyName').value,language:document.getElementById('surveyLang').value,why:document.getElementById('surveyWhy').value,found:document.getElementById('surveyFound').value,frequency:document.getElementById('surveyFrequency').value};localStorage.setItem('taalmanu_profile',JSON.stringify(p));localStorage.setItem('taalmanu_language',p.language);go('?taal='+p.language)}}
+function showSurvey(){document.title='TaalManu — Kennismaking';document.getElementById('crumb').textContent='JOUW LEERTRAJECT';app.innerHTML='<section class="survey"><div class="eyebrow">EERSTE BEZOEK / 01</div><h1>Welkom bij TaalManu.</h1><p class="muted">Vertel ons kort wat je zoekt. Zo zetten we jouw leertraject klaar.</p><form id="surveyForm"><label for="surveyName">Hoe mogen we je noemen? (optioneel)</label><input id="surveyName" placeholder="Voornaam of bijnaam"><label for="surveyLang">Welke taal wil je leren?</label><select id="surveyLang" required><option value="">Kies een taal</option>'+languages.map(l=>'<option value="'+l[0]+'">'+l[1]+'</option>').join('')+'</select><label for="surveyWhy">Waarom wil je deze taal leren?</label><select id="surveyWhy" required><option value="">Kies een reden</option><option>Voor reizen</option><option>Voor school of studie</option><option>Voor werk of later</option><option>Om met mensen te praten</option><option>Uit interesse</option><option>Een andere reden</option></select><label for="surveyFound">Hoe heb je TaalManu gevonden?</label><select id="surveyFound" required><option value="">Kies een antwoord</option><option>Via vrienden of familie</option><option>Via school</option><option>Via sociale media</option><option>Via een zoekmachine</option><option>Anders</option></select><label for="surveyFrequency">Hoe vaak wil je oefenen?</label><select id="surveyFrequency" required><option value="">Kies hoe vaak</option><option>Elke dag</option><option>Een paar keer per week</option><option>Eén keer per week</option><option>Wanneer ik tijd heb</option></select><button class="btn" style="margin-top:24px;width:100%" type="submit">Bewaar mijn keuzes →</button></form></section>';document.getElementById('surveyForm').onsubmit=e=>{e.preventDefault();const p={name:document.getElementById('surveyName').value,language:document.getElementById('surveyLang').value,why:document.getElementById('surveyWhy').value,found:document.getElementById('surveyFound').value,frequency:document.getElementById('surveyFrequency').value};localStorage.setItem('taalmanu_profile',JSON.stringify(p));localStorage.setItem('taalmanu_language',p.language);go('?')}}
 function settingsPage(){document.title='TaalManu — Instellingen';document.getElementById('crumb').textContent='INSTELLINGEN';const current=localStorage.getItem('taalmanu_language')||'';app.innerHTML='<section class="survey"><div class="eyebrow">VOORKEUREN</div><h1>Instellingen</h1><p class="muted">Beheer je leertaal en automatische achtergrondmuziek.</p><form id="settingsForm"><label for="changeLang">Mijn leertaal</label><select id="changeLang">'+languages.map(l=>'<option value="'+l[0]+'" '+(l[0]===current?'selected':'')+'>'+l[1]+'</option>').join('')+'</select><button class="btn" style="margin-top:22px;width:100%">Instellingen bewaren</button></form><p style="margin-top:20px"><a class="btn ghost" href="?">← Terug naar startpagina</a></p></section>';document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();const code=document.getElementById('changeLang').value;localStorage.setItem('taalmanu_language',code);let p={};try{p=JSON.parse(localStorage.getItem('taalmanu_profile')||'{}')}catch{}p.language=code;localStorage.setItem('taalmanu_profile',JSON.stringify(p));go('?taal='+code)}}let musicContext=null,musicMaster=null,musicTimer=null,musicOn=false,musicStep=0,musicPattern=0;
 function setupMusic(){
  document.querySelectorAll('iframe,video,embed,object').forEach(el=>el.remove());
  const unlock=()=>{
   if(!musicOn)startMusic();
+  if(musicContext&&musicContext.state!=='running')musicContext.resume().catch(()=>{});
   if(musicContext&&musicContext.state==='running'){
    document.removeEventListener('pointerdown',unlock,true);
    document.removeEventListener('keydown',unlock,true);
+   document.removeEventListener('touchstart',unlock,true);
   }
  };
  document.addEventListener('pointerdown',unlock,true);
+ document.addEventListener('touchstart',unlock,true);
  document.addEventListener('keydown',unlock,true);
 }
 function startMusic(){
  if(musicOn)return;
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  musicContext=new AC();musicMaster=musicContext.createGain();musicMaster.gain.value=.55;musicMaster.connect(musicContext.destination);
-  musicOn=true;musicStep=0;musicPattern=Math.floor(Math.random()*4);
-  const scales=[[0,3,5,7,10],[0,2,5,7,9],[0,4,5,7,11],[0,2,4,7,9]];
-  const roots=[48,50,53,55,57,60];const root=roots[Math.floor(Math.random()*roots.length)];
-  function tone(freq,duration,volume,type='sine',delay=0){
-   const o=musicContext.createOscillator(),g=musicContext.createGain(),t=musicContext.currentTime+delay;
-   o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-   o.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+duration+.03);
+  musicContext=new AC();
+  musicMaster=musicContext.createGain();
+  musicMaster.gain.setValueAtTime(.8,musicContext.currentTime);
+  musicMaster.connect(musicContext.destination);
+  musicOn=true;musicStep=0;
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  const progression=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
+  const melody=[72,76,79,76,74,72,67,69,72,76,81,79,76,74,72,69];
+  function note(freq,dur,vol,wave,at){
+   const osc=musicContext.createOscillator(),gain=musicContext.createGain();
+   osc.type=wave;osc.frequency.setValueAtTime(freq,at);
+   gain.gain.setValueAtTime(.0001,at);
+   gain.gain.linearRampToValueAtTime(vol,at+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+dur);
+   osc.connect(gain);gain.connect(musicMaster);
+   osc.start(at);osc.stop(at+dur+.04);
   }
   function tick(){
    if(!musicOn||!musicContext)return;
    if(musicContext.state==='running'){
-    const beat=musicStep%16,bar=Math.floor(musicStep/16)%4,scale=scales[musicPattern],note=scale[Math.floor(Math.random()*scale.length)];
-    const hz=n=>440*Math.pow(2,(n-69)/12);
-    if(beat%4===0)tone(hz(root-12+(bar%2?5:0)),.48,.20,'triangle');
-    if(beat%2===0)tone(hz(root+scale[(beat/2+bar)%scale.length]),.22,.12,'sine');
-    if(Math.random()>.24)tone(hz(root+12+note+(Math.random()>.65?12:0)),.16,.09,'sine',.015);
-    if(beat===0||beat===8)tone(90,.07,.07,'sine');
-    if(beat===4||beat===12)tone(175,.055,.05,'triangle');
+    const beat=musicStep%16,bar=Math.floor(musicStep/16)%4,now=musicContext.currentTime;
+    const chord=progression[bar];
+    if(beat%4===0)note(hz(chord[0]-12),.72,.22,'triangle',now);
+    if(beat%2===0)note(hz(chord[(beat/2)%4]),.30,.10,'sine',now);
+    if(beat%2===0)note(hz(melody[beat]),.24,.11,'triangle',now+.02);
+    if(beat%4===2)note(hz(chord[2]+12),.18,.055,'sine',now);
    }
-   musicStep++;if(musicStep%64===0)musicPattern=Math.floor(Math.random()*scales.length);
-   musicTimer=setTimeout(tick,250);
+   musicStep++;
+   musicTimer=setTimeout(tick,300);
   }
-  musicContext.resume().then(()=>{if(musicOn)tick()}).catch(()=>{musicOn=false});
+  musicContext.resume().then(()=>{if(musicOn&&!musicTimer)tick()}).catch(()=>{musicOn=false});
  }catch(e){musicOn=false}
 }
 function stopMusic(){
