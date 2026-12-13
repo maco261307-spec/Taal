@@ -77,7 +77,7 @@ const SPOTIFY_REDIRECT_URI='https://manucole9040.github.io/Taal/';
 const SPOTIFY_SCOPES='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
 const MUSIC_TRACKS=['spotify:track:1Bhm5HNO1cq8olDbBmokyL','spotify:track:6KGHsN5QI0qunsADx3e51i'];
 let spotifyPlayer=null,spotifyDeviceId=null,musicTrackIndex=0,musicPlaying=false;
-function base64Url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')}
+function base64Url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function randomVerifier(){const a=new Uint8Array(64);crypto.getRandomValues(a);return Array.from(a,x=>('0'+x.toString(16)).slice(-2)).join('')}
 async function spotifyAuthorize(){
  const verifier=randomVerifier(),state=randomVerifier().slice(0,32);
@@ -109,6 +109,7 @@ async function spotifyToken(){
 }
 function loadSpotifySdk(){return new Promise((resolve,reject)=>{if(window.Spotify){resolve();return}window.onSpotifyWebPlaybackSDKReady=resolve;const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=reject;document.head.appendChild(s)})}
 async function startSpotifyMusic(button){
+ await spotifyCallbackPromise;
  const token=await spotifyToken();if(!token){await spotifyAuthorize();return}
  button.disabled=true;
  try{
@@ -166,6 +167,6 @@ function checkTypedAnswer(inputId,answer,buttonId){const el=document.getElementB
 function bindChoice(correctAnswer){document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');chosen=b.dataset.answer;document.getElementById('feedback').textContent=chosen===correctAnswer?'Correct. Goed opgelet.':'Bekijk je keuze nog eens; je kunt daarna verder.';if(chosen===correctAnswer)correct++})}
 function nextStage(){if(stage===0&&!started){started=true;runTimer()}if(stage===1||stage===2||stage===5){if(!chosen){document.getElementById('feedback').textContent='Kies eerst een antwoord.';return}chosen=null}if(stage<5){stage++;renderStage()}else{clearInterval(interval);document.getElementById('activity').innerHTML='<div class="eyebrow">COMPLETED / LES AFGEROND</div><h2>Goed gewerkt.</h2><p class="muted">Je hebt alle zes onderdelen van les '+lessonNo+' doorlopen. De sessie is opgebouwd voor ongeveer tien minuten oefenen.</p><p><strong>'+correct+' correcte antwoorden geregistreerd tijdens deze sessie.</strong></p><a class="btn" href="?taal='+lang[0]+'&les='+Math.min(1000,lessonNo+1)+'">Volgende les →</a>';document.getElementById('next').classList.add('hidden');document.getElementById('bar').style.width='100%';document.getElementById('steps').innerHTML=stages.map((x,i)=>'<span class="step done">'+(i+1)+'. '+x[0]+'</span>').join('')}} 
 function runTimer(){interval=setInterval(()=>{if(remaining>0){remaining--;let m=String(Math.floor(remaining/60)).padStart(2,'0'),s=String(remaining%60).padStart(2,'0');let t=document.getElementById('timer');if(t)t.textContent=m+':'+s}else clearInterval(interval)},1000)}
-handleSpotifyCallback();
+const spotifyCallbackPromise=handleSpotifyCallback();
 let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem('taalmanu_profile')||'null')}catch{}if(savedProfile&&savedProfile.language&&langCode&&langCode!==savedProfile.language){go('?taal='+savedProfile.language)}else if(params.has('enquete'))showSurvey();else if(params.has('instellingen'))settingsPage();else if(!savedProfile)showSurvey();else if(!lang)home();else if(!params.has('les'))languagePage();else startLesson();
 </script></main></body></html>
