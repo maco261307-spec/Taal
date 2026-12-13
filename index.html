@@ -443,7 +443,7 @@ function lessonPrompt(){const topic=topics[(lessonNo-1)%topics.length];const lev
 'Plannen maken':'Stel een activiteit voor en spreek samen een moment af.',
 'Meningen geven':'Geef je mening en noem minstens één reden.',
 'Een gesprek voeren':'Begin een gesprek, stel een vervolgvraag en sluit beleefd af.'
-};return {topic,level,task:prompts[topic]||'Gebruik de taal in een herkenbare dagelijkse situatie.'}}
+};const challenges=['Gebruik korte basiszinnen en de belangrijkste woorden.','Voeg een vraag en een passend antwoord toe.','Vertel ook wat eerder gebeurde; probeer een verleden tijd te gebruiken.','Beschrijf een plan voor later en gebruik een passende toekomende vorm.','Geef je mening en onderbouw die met minstens twee redenen.'];return {topic,level,task:prompts[topic]||'Gebruik de taal in een herkenbare dagelijkse situatie.',challenge:challenges[(level-1)%challenges.length]}}
 function renderStage(){
  const s=stages[stage],a=document.getElementById('activity'),v=vocab(),plan=lessonPrompt(),grammar=grammarGuides[lang[0]]||grammarGuides.en,culture=cultureGuides[lang[0]]||cultureGuides.en;
  document.getElementById('stageLabel').textContent='ONDERDEEL '+(stage+1)+' VAN 6';document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageDesc').textContent=s[1];document.getElementById('bar').style.width=(stage/6*100)+'%';document.getElementById('steps').innerHTML=stages.map((x,i)=>'<span class="step '+(i===stage?'active':i<stage?'done':'')+'">'+(i+1)+'. '+x[0]+'</span>').join('');document.getElementById('feedback').textContent='Ik ben Manu! Ik help je met dit onderdeel.';
