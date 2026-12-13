@@ -144,7 +144,7 @@ async function startSpotifyMusic(activationPromise){
    musicPlaying=true;sessionStorage.setItem('taalmanu_music_active','1');musicTrackIndex=(musicTrackIndex+1)%MUSIC_TRACKS.length;sessionStorage.setItem('taalmanu_next_track',String(musicTrackIndex));
    const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek speelt via Spotify.';
   }
- }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message;alert('Muziek starten lukte niet: '+e.message)}finally{button.disabled=false}
+ }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message}
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
