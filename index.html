@@ -76,7 +76,8 @@ function settingsPage(){document.title='TaalManu — Instellingen';document.getE
 const SPOTIFY_REDIRECT_URI='https://manucole9040.github.io/Taal/';
 const SPOTIFY_SCOPES='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
 const MUSIC_TRACKS=['spotify:track:1Bhm5HNO1cq8olDbBmokyL','spotify:track:6KGHsN5QI0qunsADx3e51i'];
-let spotifyPlayer=null,spotifyDeviceId=null,musicTrackIndex=Number(sessionStorage.getItem('taalmanu_next_track')||0),musicPlaying=false;
+let spotifyPlayer=null,spotifyDeviceId=null,musicTrackIndex=sessionStorage.getItem('taalmanu_next_track')===null?Math.floor(Math.random()*MUSIC_TRACKS.length):Number(sessionStorage.getItem('taalmanu_next_track')),musicPlaying=false;
+if(sessionStorage.getItem('taalmanu_next_track')===null)sessionStorage.setItem('taalmanu_next_track',String(musicTrackIndex));
 function base64Url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function randomVerifier(){const a=new Uint8Array(64);crypto.getRandomValues(a);return Array.from(a,x=>('0'+x.toString(16)).slice(-2)).join('')}
 async function spotifyAuthorize(){
