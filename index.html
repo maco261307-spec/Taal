@@ -157,7 +157,23 @@ function tmCompleteDaily(){const d=tmDaily();if(d.done)return;localStorage.setIt
 function tmGameData(){if(!lang)return null;const idx=new Date().getDate()%lang[3].length;const correct=lang[4][idx];const pool=lang[4].filter((x,i)=>i!==idx);const choices=[correct,...pool.slice(0,3)].sort(()=>Math.random()-.5);return {word:lang[3][idx],correct,choices}}
 let tmCurrentGame=null;
 function tmGameChoices(){tmCurrentGame=tmGameData();if(!tmCurrentGame)return '';return tmCurrentGame.choices.map(x=>'<button class="game-choice" onclick="tmCheckGame(this)">'+x+'</button>').join('')}
-function tmCheckGame(btn){const g=tmCurrentGame,status=document.getElementById('gameStatus');if(!g||!status)return;if(btn.textContent===g.correct){status.textContent='Helemaal goed! +5 XP. Klaar voor de volgende ronde?';tmAward(5,'game');document.querySelectorAll('#gameChoices button').forEach(x=>x.disabled=true);const next=document.getElementById('nextGame');if(next)next.hidden=false}else{status.textContent='Bijna! Probeer nog een antwoord.';btn.disabled=true}}
+function tmPlayGameTone(correct){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=tmGameAudioContext||(tmGameAudioContext=new AC());
+  const play=()=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+   osc.type='sine';osc.frequency.setValueAtTime(correct?660:220,now);
+   if(correct)osc.frequency.setValueAtTime(880,now+0.12);
+   gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.16,now+0.02);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+(correct?0.32:0.22));
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+(correct?0.34:0.24));
+  };
+  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
+ }catch(e){console.warn('Spelgeluid niet beschikbaar',e)}
+}
+let tmGameAudioContext=null;
+function tmCheckGame(btn){const g=tmCurrentGame,status=document.getElementById('gameStatus');if(!g||!status)return;if(btn.textContent===g.correct){tmPlayGameTone(true);status.textContent='Helemaal goed! +5 XP. Klaar voor de volgende ronde?';tmAward(5,'game');document.querySelectorAll('#gameChoices button').forEach(x=>x.disabled=true);const next=document.getElementById('nextGame');if(next)next.hidden=false}else{tmPlayGameTone(false);status.textContent='Bijna! Probeer nog een antwoord.';btn.disabled=true}}
 function tmNextGame(){const host=document.getElementById('gameChoices'),prompt=document.getElementById('gamePrompt'),status=document.getElementById('gameStatus'),next=document.getElementById('nextGame');if(!host)return;host.innerHTML=tmGameChoices();prompt.innerHTML='Wat betekent <b>'+tmCurrentGame.word+'</b> in het Nederlands?';status.textContent='Kies het juiste antwoord.';if(next)next.hidden=true}
 function tmGamePage(){const g=tmCurrentGame||tmGameData();tmCurrentGame=g;return '<section class="mission-shell game-shell"><a class="back-link" href="?activiteiten=1">← Terug naar activiteiten</a><div class="mission-top"><span class="mission-kicker">TAALMANU ARCADE · WOORDENSCHAT</span><span class="mission-chip">+5 XP per goed antwoord</span></div><div class="mission-hero game-hero"><div><div class="mission-icon">🎮</div><h1>Woordenschat-<br>challenge</h1><p>Een korte ronde, vier keuzes. Kies de juiste vertaling en verzamel XP.</p><div class="game-stat"><b>LEVEL '+tmLevel()+'</b><span>'+tmXp()+' XP verzameld</span></div></div><div class="game-art" aria-hidden="true"><div class="game-orbit"></div><div class="game-pad">✦</div><span class="game-spark spark-a">＋</span><span class="game-spark spark-b">★</span><span class="game-spark spark-c">●</span></div></div><article class="game-question-card"><div class="question-label">JOUW VRAAG</div><h2 id="gamePrompt">Wat betekent <strong>'+g.word+'</strong> in het Nederlands?</h2><div class="game-choices-grid" id="gameChoices">'+g.choices.map(x=>'<button class="game-choice" onclick="tmCheckGame(this)">'+x+'</button>').join('')+'</div><p class="game-feedback" id="gameStatus" aria-live="polite">Kies het juiste antwoord om te beginnen.</p><button class="btn next-game" id="nextGame" onclick="tmNextGame()" hidden>Volgende vraag →</button></article></section>'}
 function tmPronounce(){const el=document.getElementById('pronounceStatus');if(!lang){if(el)el.textContent='Je ingestelde leertaal kon niet worden geladen. Open je taalpagina opnieuw.';return}const w=tmDaily().word;const synth=window.speechSynthesis;if(!synth||!window.SpeechSynthesisUtterance){if(el)el.textContent='Deze browser ondersteunt geen voorleesfunctie. Probeer Chrome of Safari.';return}try{synth.cancel();const map={en:'en-GB',fr:'fr-FR',es:'es-ES',de:'de-DE',it:'it-IT',pt:'pt-PT',ja:'ja-JP',zh:'zh-CN',ko:'ko-KR',ar:'ar-SA',ru:'ru-RU',sv:'sv-SE',no:'nb-NO',da:'da-DK',tr:'tr-TR'};const locale=map[lang[0]]||lang[0]||'en-GB';const utterance=new SpeechSynthesisUtterance(w);utterance.lang=locale;utterance.rate=.82;utterance.pitch=1;utterance.volume=1;const voices=synth.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(locale.split('-')[0]));if(voice)utterance.voice=voice;utterance.onstart=()=>{if(el)el.textContent='🔊 Manu spreekt nu: '+w};utterance.onend=()=>{if(el)el.textContent='✓ Uitspraak afgespeeld. Druk gerust nog eens om te herhalen.'};utterance.onerror=e=>{if(el)el.textContent='Audio kon niet starten ('+e.error+'). Zet je mediavolume aan en probeer Chrome of Safari.'};if(el)el.textContent='Audio wordt gestart…';synth.resume();synth.speak(utterance);setTimeout(()=>{if(el&&synth.speaking)el.textContent='🔊 Manu spreekt nu: '+w},250)}catch(e){if(el)el.textContent='Voorlezen startte niet. Probeer het opnieuw in Chrome of Safari.';console.error(e)}}
@@ -311,23 +327,24 @@ function coachBox(target,nl){
  return '<div class="guide-tip"><strong>Manu</strong><br>Vertaling: '+nl+'<div class="coach-actions">'+speechButton(target,lang[0],'▶ Luister naar uitspraak','')+speechButton(nl,'nl-BE','▶ Hoor de vertaling','')+'</div></div>';
 }
 function speakLine(text,locale){
- const synth=window.speechSynthesis;
- const feedback=document.getElementById('feedback');
- if(!synth||!window.SpeechSynthesisUtterance){if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund in deze browser. Probeer Chrome of Safari.';return}
+ const synth=window.speechSynthesis,feedback=document.getElementById('feedback');
+ if(!synth||!window.SpeechSynthesisUtterance){if(feedback)feedback.textContent='Voorlezen wordt niet ondersteund. Probeer Chrome of Safari.';return}
  const value=String(text||'').trim();if(!value)return;
  const map={'nl':'nl-BE','nl-NL':'nl-BE','en':'en-GB','fr':'fr-FR','es':'es-ES','de':'de-DE','it':'it-IT','pt':'pt-PT','ja':'ja-JP','zh':'zh-CN','ko':'ko-KR','ar':'ar-SA','ru':'ru-RU','sv':'sv-SE','no':'nb-NO','da':'da-DK','tr':'tr-TR'};
  const wanted=map[locale]||locale||'nl-BE',base=wanted.split('-')[0].toLowerCase();
  try{
   synth.cancel();
   const u=new SpeechSynthesisUtterance(value);
-  u.lang=wanted;u.rate=.88;u.pitch=1;u.volume=1;
-  const voices=synth.getVoices()||[];
-  const voice=voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base));
-  if(voice)u.voice=voice;
-  u.onerror=e=>{if(feedback)feedback.textContent='Voorlezen lukte niet ('+(e.error||'onbekende fout')+'). Probeer de pagina opnieuw te openen.'};
-  u.onstart=()=>{if(feedback)feedback.textContent='🔊 Audio wordt afgespeeld…'};
+  u.lang=wanted;u.rate=0.9;u.pitch=1;u.volume=1;
+  const chooseVoice=()=>{const voices=synth.getVoices()||[];return voices.find(v=>v.lang&&v.lang.toLowerCase()===wanted.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base))||null};
+  const voice=chooseVoice();if(voice)u.voice=voice;
+  u.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
+  u.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.'};
+  u.onerror=ev=>{if(feedback)feedback.textContent='Audiofout: '+(ev.error||'voorlezen is geblokkeerd')+'. Controleer het mediavolume en probeer opnieuw.'};
+  if(feedback)feedback.textContent='Audio wordt gestart…';
   synth.resume();
   synth.speak(u);
+  setTimeout(()=>{if(synth.pending&&!synth.speaking){synth.cancel();const retry=new SpeechSynthesisUtterance(value);retry.lang=wanted;retry.rate=0.9;retry.volume=1;retry.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};retry.onerror=ev=>{if(feedback)feedback.textContent='Voorlezen lukt niet: '+(ev.error||'controleer je browserinstellingen')};synth.resume();synth.speak(retry)}},700);
  }catch(e){if(feedback)feedback.textContent='De audio kon niet starten. Probeer Chrome of Safari.';console.error(e)}
 }
 document.addEventListener('click',e=>{const button=e.target.closest('[data-speech-text]');if(button)speakLine(button.getAttribute('data-speech-text'),button.getAttribute('data-speech-locale'))});
