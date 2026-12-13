@@ -76,10 +76,12 @@ function settingsPage(){document.title='TaalManu — Instellingen';document.getE
 function setupMusic(){
  if(localStorage.getItem('taalmanu_music')==='off')return;
  startMusic();
- if(!musicOn){
-  const unlock=()=>{startMusic();if(musicOn){document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock)}};
-  document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
- }
+ const unlock=()=>{
+  if(musicContext&&musicContext.state!=='running')musicContext.resume();
+  else if(!musicContext)startMusic();
+  if(musicContext&&musicContext.state==='running'){document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock)}
+ };
+ document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
 }
 function startMusic(){
  if(musicOn||localStorage.getItem('taalmanu_music')==='off')return;
