@@ -349,7 +349,23 @@ function speakLine(text,locale){
   utterance.lang=wanted;
   utterance.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
   utterance.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.';tmActiveUtterance=null};
-  utterance.onerror=ev=>{if(feedback)feedback.textContent='Voorlezen is door de browser gestopt ('+(ev.error||'audiofout')+'). Controleer het mediavolume en de browserinstellingen.';tmActiveUtterance=null};
+  let fallbackTried=false;
+  utterance.onerror=()=>{
+   if(!fallbackTried&&wanted.includes('-')){
+    fallbackTried=true;
+    const fallback=new SpeechSynthesisUtterance(value);
+    fallback.lang=wanted.split('-')[0];
+    fallback.rate=0.88;fallback.pitch=1;fallback.volume=1;
+    tmActiveUtterance=fallback;
+    fallback.onstart=()=>{if(feedback)feedback.textContent='🔊 Manu spreekt nu…'};
+    fallback.onend=()=>{if(feedback)feedback.textContent='✓ Voorlezen klaar.';tmActiveUtterance=null};
+    fallback.onerror=()=>{if(feedback)feedback.textContent='Voorlezen lukt momenteel niet in deze browser. Probeer een andere browser.';tmActiveUtterance=null};
+    synth.speak(fallback);
+    return;
+   }
+   if(feedback)feedback.textContent='Voorlezen lukt momenteel niet in deze browser. Probeer een andere browser.';
+   tmActiveUtterance=null;
+  };
   if(feedback)feedback.textContent='Audio wordt gestart…';
   synth.resume();
   synth.speak(utterance);
