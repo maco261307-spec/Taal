@@ -108,34 +108,38 @@ async function spotifyToken(){
  sessionStorage.setItem('spotify_access_token',data.access_token);sessionStorage.setItem('spotify_expires_at',String(Date.now()+data.expires_in*1000));if(data.refresh_token)sessionStorage.setItem('spotify_refresh_token',data.refresh_token);return data.access_token;
 }
 function loadSpotifySdk(){return new Promise((resolve,reject)=>{if(window.Spotify){resolve();return}window.onSpotifyWebPlaybackSDKReady=resolve;const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=reject;document.head.appendChild(s)})}
-async function startSpotifyMusic(button){
+async function prepareSpotifyPlayer(){
+ const token=await spotifyToken();if(!token)return;
+ await loadSpotifySdk();
+ if(spotifyPlayer)return;
+ spotifyPlayer=new Spotify.Player({name:'TaalManu achtergrondmuziek',getOAuthToken:async cb=>cb(await spotifyToken()),volume:.65});
+ spotifyPlayer.addListener('ready',({device_id})=>{spotifyDeviceId=device_id});
+ spotifyPlayer.addListener('not_ready',()=>{spotifyDeviceId=null});
+ spotifyPlayer.addListener('initialization_error',e=>{const el=document.getElementById('musicStatus');if(el)el.textContent='Spotify ondersteunt deze browser niet: '+e.message});
+ spotifyPlayer.addListener('authentication_error',()=>{sessionStorage.removeItem('spotify_access_token');sessionStorage.removeItem('spotify_refresh_token')});
+ await spotifyPlayer.connect();
+}
+async function startSpotifyMusic(button,activationPromise){
  await spotifyCallbackPromise;
  const token=await spotifyToken();if(!token){await spotifyAuthorize();return}
  button.disabled=true;
  try{
-  await loadSpotifySdk();
-  if(!spotifyPlayer){
-   spotifyPlayer=new Spotify.Player({name:'TaalManu achtergrondmuziek',getOAuthToken:async cb=>cb(await spotifyToken()),volume:.45});
-   spotifyPlayer.addListener('ready',({device_id})=>{spotifyDeviceId=device_id});
-   spotifyPlayer.addListener('not_ready',()=>{spotifyDeviceId=null});
-   spotifyPlayer.addListener('initialization_error',e=>console.error(e.message));
-   spotifyPlayer.addListener('authentication_error',()=>{sessionStorage.removeItem('spotify_access_token');sessionStorage.removeItem('spotify_refresh_token')});
-   await spotifyPlayer.connect();
-   for(let i=0;i<30&&!spotifyDeviceId;i++)await new Promise(r=>setTimeout(r,200));
-  }
-  if(!spotifyDeviceId)throw new Error('Spotify-speler kon niet verbinden. Controleer of deze browser Spotify Web Playback ondersteunt.');
+  await prepareSpotifyPlayer();
+  for(let i=0;i<30&&!spotifyDeviceId;i++)await new Promise(r=>setTimeout(r,200));
+  if(!spotifyDeviceId)throw new Error('Spotify-speler is niet beschikbaar. Controleer Premium en of Spotify Web Playback werkt in deze browser.');
   if(musicPlaying){await spotifyPlayer.pause();musicPlaying=false;button.textContent='♫ Achtergrondmuziek starten';}
   else{
-   // Activeer de browser-audio-uitvoer na de klik van de gebruiker.
-   await spotifyPlayer.activateElement();
+   if(activationPromise)await activationPromise;
    const fresh=await spotifyToken();
    const headers={Authorization:'Bearer '+fresh,'Content-Type':'application/json'};
    const transfer=await fetch('https://api.spotify.com/v1/me/player',{method:'PUT',headers,body:JSON.stringify({device_ids:[spotifyDeviceId],play:true})});
    if(!transfer.ok&&transfer.status!==204)throw new Error((await transfer.json()).error?.message||'Spotify kon de speler niet activeren');
-   await fetch('https://api.spotify.com/v1/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',headers,body:JSON.stringify({uris:[MUSIC_TRACKS[musicTrackIndex]]})}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error?.message||'Spotify kon niet afspelen')});
+   const play=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',headers,body:JSON.stringify({uris:[MUSIC_TRACKS[musicTrackIndex]]})});
+   if(!play.ok)throw new Error((await play.json()).error?.message||'Spotify kon niet afspelen');
    musicPlaying=true;musicTrackIndex=(musicTrackIndex+1)%MUSIC_TRACKS.length;button.textContent='♫ Muziek stoppen';
+   const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek speelt via Spotify.';
   }
- }catch(e){alert('Muziek starten lukte niet: '+e.message)}finally{button.disabled=false}
+ }catch(e){const status=document.getElementById('musicStatus');if(status)status.textContent='Muziek startte niet: '+e.message;alert('Muziek starten lukte niet: '+e.message)}finally{button.disabled=false}
 }
 function setupMusic(){
  const host=document.getElementById('musicPlayer');if(!host)return;
@@ -143,7 +147,8 @@ function setupMusic(){
  host.innerHTML='<button type="button" class="btn" id="musicPlayButton" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:240px;position:relative;z-index:3;pointer-events:auto;touch-action:manipulation">♫ Klik voor achtergrond muziek</button><p id="musicStatus" class="muted" style="font-size:12px;margin:9px 0 0">Tik om Spotify te koppelen en de muziek te starten.</p>';
  const button=document.getElementById('musicPlayButton');
  if(sessionStorage.getItem('spotify_access_token'))button.textContent='♫ Klik voor achtergrond muziek';
- button.addEventListener('click',async()=>{button.disabled=true;const status=document.getElementById('musicStatus');if(status)status.textContent='Spotify wordt geopend of de muziek wordt gestart…';try{await startSpotifyMusic(button)}finally{button.disabled=false}});
+ button.addEventListener('click',async()=>{button.disabled=true;const status=document.getElementById('musicStatus');if(status)status.textContent='Spotify wordt geopend of de muziek wordt gestart…';let activation=null;try{if(spotifyPlayer&&!musicPlaying)activation=spotifyPlayer.activateElement();await startSpotifyMusic(button,activation)}finally{button.disabled=false}});
+ if(sessionStorage.getItem('spotify_access_token'))prepareSpotifyPlayer().catch(e=>{const status=document.getElementById('musicStatus');if(status)status.textContent='Spotify voorbereiden lukte niet: '+e.message});
 }
 function stopMusic(){
  const host=document.getElementById('musicPlayer');
