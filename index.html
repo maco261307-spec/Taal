@@ -75,10 +75,9 @@ function showSurvey(){document.title='TaalManu — Kennismaking';document.getEle
 function settingsPage(){document.title='TaalManu — Instellingen';document.getElementById('crumb').textContent='INSTELLINGEN';const current=localStorage.getItem('taalmanu_language')||'';app.innerHTML='<section class="survey"><div class="eyebrow">VOORKEUREN</div><h1>Instellingen</h1><p class="muted">Beheer je leertaal en automatische achtergrondmuziek.</p><form id="settingsForm"><label for="changeLang">Mijn leertaal</label><select id="changeLang">'+languages.map(l=>'<option value="'+l[0]+'" '+(l[0]===current?'selected':'')+'>'+l[1]+'</option>').join('')+'</select><button class="btn" style="margin-top:22px;width:100%">Instellingen bewaren</button></form><p style="margin-top:20px"><a class="btn ghost" href="?">← Terug naar startpagina</a></p></section>';document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();const code=document.getElementById('changeLang').value;localStorage.setItem('taalmanu_language',code);let p={};try{p=JSON.parse(localStorage.getItem('taalmanu_profile')||'{}')}catch{}p.language=code;localStorage.setItem('taalmanu_profile',JSON.stringify(p));go('?taal='+code)}}let musicContext=null,musicMaster=null,musicTimer=null,musicOn=false,musicStep=0,musicPattern=0;
 function setupMusic(){
  document.querySelectorAll('iframe,video,embed,object').forEach(el=>el.remove());
- startMusic();
  const unlock=()=>{
-  if(musicContext&&musicContext.state!=='running')musicContext.resume();
-  else if(!musicContext)startMusic();
+  if(!musicOn)startMusic();
+  if(musicContext&&musicContext.state!=='running')musicContext.resume().then(()=>{if(musicOn&&!musicTimer)window.tickMusic()}).catch(()=>{});
   if(musicContext&&musicContext.state==='running'){document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock)}
  };
  document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
@@ -96,7 +95,7 @@ function startMusic(){
    o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
    o.connect(g);g.connect(musicMaster);o.start(t);o.stop(t+duration+.03);
   }
-  function tick(){
+  window.tickMusic=function(){
    if(!musicOn||!musicContext)return;
    if(musicContext.state==='running'){
     const beat=musicStep%16,bar=Math.floor(musicStep/16)%4,scale=scales[musicPattern],note=scale[Math.floor(Math.random()*scale.length)];
@@ -108,9 +107,9 @@ function startMusic(){
     if(beat===4||beat===12)tone(175,.055,.012,'triangle');
    }
    musicStep++;if(musicStep%64===0)musicPattern=Math.floor(Math.random()*scales.length);
-   musicTimer=setTimeout(tick,250);
+   musicTimer=setTimeout(window.tickMusic,250);
   }
-  musicContext.resume().then(()=>{if(musicOn)tick()}).catch(()=>{musicOn=false});
+  musicContext.resume().then(()=>{if(musicOn)window.tickMusic()}).catch(()=>{musicOn=false});
  }catch(e){musicOn=false}
 }
 function stopMusic(){
