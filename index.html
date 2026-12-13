@@ -148,20 +148,35 @@ async function startSpotifyMusic(activationPromise){
 }
 let classicalContext=null,classicalTimer=null,classicalStep=0,classicalPlaying=false;
 const classicalMelody=[60,64,67,72,71,67,64,62,65,69,74,72,69,65,64,67,71,76,74,71,67,65,69,72,76,74,72,69,67,64,60,64];
+const pianoChords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
 function classicalNote(midi,start,duration,volume){
  if(!classicalContext)return;
- const osc=classicalContext.createOscillator(),gain=classicalContext.createGain();
- osc.type='sine';osc.frequency.value=440*Math.pow(2,(midi-69)/12);
- gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.035);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
- osc.connect(gain);gain.connect(classicalContext.destination);osc.start(start);osc.stop(start+duration+.03);
+ const fundamental=440*Math.pow(2,(midi-69)/12);
+ const partials=[{ratio:1,level:1},{ratio:2,level:.24},{ratio:3,level:.09},{ratio:4,level:.035}];
+ partials.forEach((part,index)=>{
+  const osc=classicalContext.createOscillator(),gain=classicalContext.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(fundamental*part.ratio,start);
+  const peak=volume*part.level;
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),start+.008);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*.28),start+.16);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(gain);gain.connect(classicalContext.destination);
+  osc.start(start);osc.stop(start+duration+.02);
+ });
 }
 function playClassicalBar(){
  if(!classicalPlaying||!classicalContext)return;
  const now=classicalContext.currentTime,notes=classicalMelody,idx=classicalStep%notes.length;
- classicalNote(notes[idx],now,.48,.075);
- const chords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
- const chord=chords[Math.floor(classicalStep/4)%chords.length];
- if(classicalStep%4===0)chord.forEach((n,j)=>classicalNote(n,now+j*.025,1.65,.022));
+ const chord=pianoChords[Math.floor(classicalStep/8)%pianoChords.length];
+ classicalNote(notes[idx],now, .62,.065);
+ // Zachte gebroken akkoorden in de linkerhand, zoals bij een rustig pianostuk.
+ if(classicalStep%4===0){
+  classicalNote(chord[0],now,.9,.052);
+  classicalNote(chord[1],now+.19,.72,.035);
+  classicalNote(chord[2],now+.38,.72,.035);
+  classicalNote(chord[3],now+.57,.95,.04);
+ }
  classicalStep++;
  classicalTimer=setTimeout(playClassicalBar,520);
 }
