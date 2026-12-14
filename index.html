@@ -320,7 +320,7 @@ function pauseClassicalMusic(){
 }
 function setupMusic(){pauseClassicalMusic();const host=document.getElementById('musicPlayer');if(host)host.innerHTML='';}
 async function pauseSpotifyForLesson(){pauseClassicalMusic()}
-async async function pauseMusicForLesson(event,link){event.preventDefault();await pauseSpotifyForLesson();navigateTo(link.href)}
+async function pauseMusicForLesson(event,link){event.preventDefault();await pauseSpotifyForLesson();navigateTo(link.href)}
 function stopMusic(){
  pauseClassicalMusic();
  const host=document.getElementById('musicPlayer');
