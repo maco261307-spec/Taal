@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
     let body: { mode?: unknown; message?: unknown; messages?: unknown; language?: unknown; languageName?: unknown; topic?: unknown; level?: unknown; lessonNo?: unknown; avoid?: unknown };
     try { body = await req.json(); } catch { return json({ error: "Ongeldig verzoek." }, 400); }
 
-    if (body.mode === "vocab") {
-      if (!openAiKey) return json({ error: "De AI-verbinding voor woordenschat is nog niet ingesteld." }, 503);
+    if (body.mode === "lesson") {
+      if (!openAiKey) return json({ error: "De AI-verbinding voor lessen is nog niet ingesteld." }, 503);
       const language = String(body.language || "").slice(0, 12);
       const languageName = String(body.languageName || language).slice(0, 60);
       const topic = String(body.topic || "").slice(0, 120);
@@ -66,32 +66,42 @@ Deno.serve(async (req) => {
       const lessonNo = Math.max(1, Math.min(1000, Number(body.lessonNo) || 1));
       const avoid = Array.isArray(body.avoid) ? body.avoid.slice(0, 100).map((x: unknown) => String(x).slice(0, 80)) : [];
       if (!language || !topic) return json({ error: "Taal of thema ontbreekt." }, 400);
-      const vocabResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+      const lessonResponse = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: { "Authorization": "Bearer " + openAiKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "gpt-4.1-mini",
-          temperature: 0.25,
-          max_tokens: 900,
+          temperature: 0.7,
+          max_tokens: 1800,
           response_format: { type: "json_object" },
           messages: [
-            { role: "system", content: "Je bent een professionele methodeontwikkelaar voor taalonderwijs. Maak inhoudelijk correcte, concrete woordenschat. Antwoord uitsluitend als JSON-object met de sleutel words en een array van exact 8 objecten met word en translation. word is een natuurlijk woord of korte uitdrukking in de doeltaal; translation is de correcte Nederlandse betekenis. Geen nummering of uitleg. Gebruik geen generieke begroetingen tenzij het thema daarover gaat. Alle woorden moeten direct bij het opgegeven thema horen. Kies woorden passend bij het niveau. Vermijd alle opgegeven eerdere woorden en betekenissen. De leerling kan minderjarig zijn: inhoud blijft leeftijdsgeschikt." },
-            { role: "user", content: JSON.stringify({ task: "Maak een nieuwe woordenlijst voor deze ene les.", language, languageName, topic, level, lessonNo, avoid }) }
+            { role: "system", content: "Je ontwerpt één volledige, originele en leeftijdsgeschikte taalles. Antwoord uitsluitend als JSON-object met exact deze velden: words (array van exact 8 objecten met word en translation), speaking (unieke spreekopdracht in het Nederlands), writing (unieke schrijfopdracht in het Nederlands), grammar (object met rule, example, question, options [exact 4 strings], correct), culture (object met fact, question, options [exact 4 strings], correct), finalTask (unieke eindopdracht in het Nederlands). Alle inhoud moet concreet aansluiten bij het thema en verschillen van andere lessen. words.word is een natuurlijk woord of korte uitdrukking in de doeltaal; translation is de correcte Nederlandse betekenis. Gebruik geen generieke begroetingen tenzij het thema daarover gaat. grammar.rule en grammar.question zijn in het Nederlands; grammar.example en grammar.options zijn in de doeltaal. culture.fact, culture.question en culture.options zijn in het Nederlands. correct moet exact één van de vier opties zijn. De spreek-, schrijf- en eindopdracht moeten verschillende taken zijn. Pas de moeilijkheid aan niveau 1-10 aan. Vermijd alle opgegeven eerdere woorden en betekenissen. Geen stereotyperingen of gevoelige volwassen inhoud." },
+            { role: "user", content: JSON.stringify({ task: "Ontwerp een volledige les die inhoudelijk nieuw is, niet alleen een andere moeilijkheidsgraad.", language, languageName, topic, level, lessonNo, avoid }) }
           ]
         })
       });
-      if (!vocabResponse.ok) {
-        console.error("OpenAI vocabulary response status:", vocabResponse.status);
-        return json({ error: "De nieuwe woordenlijst kon niet worden gemaakt. Probeer straks opnieuw." }, 502);
+      if (!lessonResponse.ok) {
+        console.error("OpenAI lesson response status:", lessonResponse.status);
+        return json({ error: "De les kon niet worden gemaakt. Probeer straks opnieuw." }, 502);
       }
-      const vocabData = await vocabResponse.json();
       try {
-        const parsed = JSON.parse(vocabData.choices?.[0]?.message?.content || "{}");
+        const payload = await lessonResponse.json();
+        const parsed = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
         const words = Array.isArray(parsed.words) ? parsed.words.slice(0, 8).map((x: any) => ({ word: String(x.word || "").trim(), translation: String(x.translation || "").trim() })).filter((x: any) => x.word && x.translation) : [];
-        if (words.length !== 8) return json({ error: "De woordenlijst was onvolledig. Probeer opnieuw." }, 502);
-        return json({ words });
+        const validQuiz = (q: any) => q && typeof q.rule === "undefined" && typeof q.fact === "undefined" ? false : Array.isArray(q.options) && q.options.length === 4 && q.options.every((x: any) => typeof x === "string") && q.options.includes(q.correct);
+        if (words.length !== 8 || !parsed.speaking || !parsed.writing || !parsed.finalTask || !parsed.grammar?.rule || !parsed.grammar?.example || !parsed.grammar?.question || !validQuiz(parsed.grammar) || !parsed.culture?.fact || !parsed.culture?.question || !validQuiz(parsed.culture)) {
+          return json({ error: "De gegenereerde les was onvolledig. Probeer opnieuw." }, 502);
+        }
+        return json({
+          words,
+          speaking: String(parsed.speaking).slice(0, 700),
+          writing: String(parsed.writing).slice(0, 700),
+          grammar: { rule: String(parsed.grammar.rule).slice(0, 500), example: String(parsed.grammar.example).slice(0, 300), question: String(parsed.grammar.question).slice(0, 300), options: parsed.grammar.options.map((x: string) => x.slice(0, 100)), correct: String(parsed.grammar.correct).slice(0, 100) },
+          culture: { fact: String(parsed.culture.fact).slice(0, 700), question: String(parsed.culture.question).slice(0, 300), options: parsed.culture.options.map((x: string) => x.slice(0, 180)), correct: String(parsed.culture.correct).slice(0, 180) },
+          finalTask: String(parsed.finalTask).slice(0, 700)
+        });
       } catch {
-        return json({ error: "De woordenlijst kon niet worden gelezen. Probeer opnieuw." }, 502);
+        return json({ error: "De les kon niet worden gelezen. Probeer opnieuw." }, 502);
       }
     }
 
