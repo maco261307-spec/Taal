@@ -454,6 +454,10 @@ function lessonPrompt(){
  ];
  return {topic,theme:themeIndex+1,level,task:tasks[themeIndex],challenge:challenges[level-1]};
 }
+function vocab(){
+ if(!lang||!Array.isArray(lang[3])||!Array.isArray(lang[4]))return [];
+ return lang[3].map((word,i)=>[word,lang[4][i]||'']);
+}
 function renderStage(){
  const s=stages[stage],a=document.getElementById('activity'),v=vocab(),plan=lessonPrompt(),grammar=grammarGuides[lang[0]]||grammarGuides.en,culture=cultureGuides[lang[0]]||cultureGuides.en;
  document.getElementById('stageLabel').textContent='ONDERDEEL '+(stage+1)+' VAN 6';document.getElementById('stageTitle').textContent=s[0];document.getElementById('stageDesc').textContent=s[1];document.getElementById('bar').style.width=(stage/6*100)+'%';document.getElementById('steps').innerHTML=stages.map((x,i)=>'<span class="step '+(i===stage?'active':i<stage?'done':'')+'">'+(i+1)+'. '+x[0]+'</span>').join('');document.getElementById('feedback').textContent='Ik ben Manu! Ik help je met dit onderdeel.';
